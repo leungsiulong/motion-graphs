@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071013">
+<title>運動線圖 · Graphs of Motion</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">BK2 Ch2 · 直線運動 · 2.2 運動線圖</div>
+  <h1>運動線圖 <small>Graphs of motion：s–t · v–t · a–t</small></h1>
+
+  <!-- 預設情況（可摺疊） -->
+  <section class="frame" id="presetFrame">
+    <button class="ptoggle" id="presetToggle" aria-expanded="true" aria-controls="presetBody">
+      <span class="chev">▾</span>
+      <span class="pt-main">預設情況 <small>Preset cases — 撳一下即可觀看</small></span>
+      <span class="pt-cur" id="presetCur"></span>
+    </button>
+    <div class="collapsible" id="presetBody">
+      <div class="inner"><div id="presetGroups" class="pgroups"></div></div>
+    </div>
+    <div id="presetDesc" class="pdesc"></div>
+  </section>
+
+  <section class="frame">
+    <div class="topbar">
+      <h2 id="stateTitle">—</h2>
+      <div class="badge" id="stateBadge">—</div>
+    </div>
+    <div class="hintline" id="stateHint"></div>
+
+    <div class="grid2">
+      <div class="cell">
+        <h3>動畫 <span>Animation</span></h3>
+        <div class="sceneWrap">
+          <div id="scene"></div>
+          <div class="sceneTools">
+            <button id="lockBtn" title="鎖定後不能拖動畫面（方便在手機上捲動頁面）">🔓 可拖動</button>
+            <button id="viewReset" title="回到預設視角">⟲ 重設視角</button>
+          </div>
+          <div class="sceneHint">
+            <span class="hint-mouse">滾輪：縮放　·　左鍵拖曳：移動　·　右鍵／Shift＋拖曳：旋轉</span>
+            <span class="hint-touch">單指：移動　·　雙指：縮放／旋轉</span>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--v)"></i>速度 v 箭頭</span>
+          <span><i style="background:var(--a)"></i>加速度 a 箭頭</span>
+          <span><b class="dot" style="background:var(--v)"></b><b class="dot" style="background:var(--neg)"></b>頻閃點（<span id="strobeDt">每 1 s</span>）：青 = 向正方向、橙 = 向負方向</span>
+        </div>
+      </div>
+
+      <div class="cell">
+        <h3>即時數據 <span>Live values</span></h3>
+        <div class="live">
+          <div class="ro wide"><div class="lab"><span>時間 t</span></div><div class="val" id="roT">0.00<small>s</small></div></div>
+          <div class="ro wide"><div class="lab"><span>位移 s（從參考點量度）</span></div>
+            <div class="val cs" id="roS">0<small>m</small></div>
+            <div class="gauge"><div class="mid"></div><div class="fill" id="gS" style="background:var(--s)"></div></div>
+            <div class="gscale"><span>−</span><span>0</span><span>+</span></div></div>
+          <div class="ro wide"><div class="lab"><span>速度 v</span><span id="vDir"></span></div>
+            <div class="val cv" id="roV">0<small>m s⁻¹</small></div>
+            <div class="gauge"><div class="mid"></div><div class="fill" id="gV" style="background:var(--v)"></div></div>
+            <div class="gscale"><span>−</span><span>0</span><span>+</span></div></div>
+          <div class="ro wide"><div class="lab"><span>加速度 a</span></div>
+            <div class="val ca" id="roA">0<small>m s⁻²</small></div>
+            <div class="gauge"><div class="mid"></div><div class="fill" id="gA" style="background:var(--a)"></div></div>
+            <div class="gscale"><span>−</span><span>0</span><span>+</span></div></div>
+          <div class="ro small"><div class="lab"><span>速率 |v|</span></div><div class="val" id="roSp">0</div></div>
+          <div class="ro small"><div class="lab"><span>移動距離</span></div><div class="val" id="roD">0</div></div>
+        </div>
+        <div class="dirnote" id="dirNote"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="keys" id="keyMoments"></div>
+      <div class="transport">
+        <button class="play" id="playBtn" title="播放 / 暫停（空白鍵）">▶</button>
+        <input type="range" id="timeSlider" min="0" max="1000" value="0" aria-label="時間">
+        <span id="timeLabel">0.00 s</span>
+        <select id="speedSel" title="播放速度">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+        </select>
+        <button id="resetBtn" title="回到 t = 0">⏮</button>
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="optTangent" checked> 顯示切線（斜率）</label>
+      <label><input type="checkbox" id="optArea" checked> 顯示 v–t 線圖下方面積</label>
+      <label><input type="checkbox" id="optFull"> 預覽完整線圖</label>
+      <label><input type="checkbox" id="optArrows" checked> v / a 箭頭</label>
+      <div class="strobeCtl">
+        <label><input type="checkbox" id="optStrobe" checked> 頻閃點</label>
+        <span class="muted">間隔</span>
+        <select id="strobeSel" title="頻閃點的時間間隔">
+          <option value="auto" selected>自動</option>
+          <option value="0.1">0.1 s</option>
+          <option value="0.2">0.2 s</option>
+          <option value="0.25">0.25 s</option>
+          <option value="0.5">0.5 s</option>
+          <option value="1">1 s</option>
+          <option value="2">2 s</option>
+          <option value="custom">自訂…</option>
+        </select>
+        <span id="strobeCustomWrap" hidden><input type="number" id="strobeCustom" min="0.05" max="20" step="0.05" value="0.5"> s</span>
+        <span id="strobeInfo" class="muted"></span>
+      </div>
+    </div>
+
+    <div class="graphs">
+      <div class="gcard"><h3 style="color:var(--s)">位移－時間圖 <span>s–t graph</span></h3><canvas id="cvS"></canvas><div class="ghint">斜率 = 速度 v</div></div>
+      <div class="gcard"><h3 style="color:var(--v)">速度－時間圖 <span>v–t graph</span></h3><canvas id="cvV"></canvas><div class="ghint">斜率 = 加速度 a　·　面積 = 位移</div></div>
+      <div class="gcard"><h3 style="color:var(--a)">加速度－時間圖 <span>a–t graph</span></h3><canvas id="cvA"></canvas><div class="ghint">數值 = v–t 線圖的斜率</div></div>
+    </div>
+
+    <div class="relations">
+      <div class="relchain">
+        <div class="relbox s">s–t 線圖</div>
+        <div class="relarrow"><div>斜率 →</div><div>← 面積</div></div>
+        <div class="relbox v">v–t 線圖</div>
+        <div class="relarrow single"><div>斜率 →</div></div>
+        <div class="relbox a">a–t 線圖</div>
+      </div>
+      <div class="relvals">
+        <div><span class="cs">s–t 線圖斜率</span>（於 t = <b id="rT1">0</b> s）= <b class="cv" id="r1">0</b> m s⁻¹ = <span class="cv">速度 v</span></div>
+        <div><span class="cv">v–t 線圖斜率</span>（於 t = <b id="rT2">0</b> s）= <b class="ca" id="r2">0</b> m s⁻² = <span class="ca">加速度 a</span></div>
+        <div class="wide"><span class="cv">v–t 線圖下方面積</span>（0 → t）
+          = 正面積 <b class="cv" id="r3p">0</b> + 負面積 <b class="cn" id="r3n">0</b> = <b class="cs" id="r3">0</b> m
+          = <span class="cs">位移 Δs = s − s₀</span>；移動距離 = <b id="r3d">0</b> m</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="frame">
+    <div class="ptitle">自訂數值 <span>Adjust parameters — 改變數值，比較三幅線圖的變化</span></div>
+    <div id="editor"></div>
+  </section>
+
+  <footer>BK2 Ch2 直線運動 · 2.2 運動線圖 互動模擬 · three.js</footer>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
