@@ -5,7 +5,236 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071013">
 <title>運動線圖 · Graphs of Motion</title>
-<link rel="stylesheet" href="css/style.css">
+<style>
+:root{
+  --bg:#071013; --panel:#0e1c20; --panel2:#12262b; --line:#1f3b42;
+  --cyan:#4fe3e6; --yellow:#ffe14d; --s:#ffd166; --v:#5ee6d6; --a:#ff8fb1; --neg:#ff9f5a;
+  --text:#d8eef0; --muted:#83a3a8;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#123038 0%,var(--bg) 60%);background-color:var(--bg);color:var(--text);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1320px;margin:0 auto;
+  padding:16px max(18px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.tag{font-size:13px;color:var(--muted);letter-spacing:.5px}
+.muted{color:var(--muted)}
+h1{margin:4px 0 14px;color:var(--yellow);font-size:34px;font-weight:800;letter-spacing:1px}
+h1 small{font-size:15px;color:var(--muted);font-weight:500;margin-left:10px;letter-spacing:0}
+.frame{border:1px solid var(--cyan);border-radius:6px;background:linear-gradient(180deg,#0f2126,#0c1a1e);
+  box-shadow:0 0 18px rgba(79,227,230,.28), inset 0 0 14px rgba(79,227,230,.08);margin-bottom:16px}
+.ptitle{padding:12px 16px 6px;font-size:18px;font-weight:700;color:var(--cyan)}
+.ptitle span{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+
+/* ---------- 按鈕 ---------- */
+button{background:#15292e;color:var(--text);border:1px solid #2c4c54;border-radius:4px;padding:6px 9px;font-size:13px;
+  cursor:pointer;font-family:inherit;transition:.15s;touch-action:manipulation}
+button.active{border-color:var(--yellow);color:var(--yellow);background:#2a2a14;box-shadow:0 0 8px rgba(255,225,77,.25)}
+
+/* ---------- 預設情況（可摺疊） ---------- */
+.ptoggle{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;border-radius:6px 6px 0 0;
+  padding:12px 16px 8px;color:var(--cyan);text-align:left;box-shadow:none}
+.ptoggle .pt-main{font-size:18px;font-weight:700}
+.ptoggle .pt-main small{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+.ptoggle .pt-cur{margin-left:auto;font-size:13px;color:var(--yellow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.ptoggle .chev{display:inline-block;font-size:15px;color:var(--cyan);transition:transform .25s}
+#presetFrame.collapsed .ptoggle .chev{transform:rotate(-90deg)}
+.collapsible{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}
+.collapsible > .inner{overflow:hidden;min-height:0}
+#presetFrame.collapsed .collapsible{grid-template-rows:0fr}
+#presetFrame.collapsed .pdesc{margin-top:4px}
+
+.pgroups{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 16px 10px}
+.pgroup{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px}
+.pgroup h4{margin:0 0 6px;font-size:13px;color:var(--yellow);font-weight:700}
+.pgroup button{display:block;width:100%;text-align:left;margin:4px 0}
+.pdesc{margin:0 16px 14px;padding:10px 12px;border-left:3px solid var(--yellow);background:#0b171a;font-size:14px;line-height:1.6;color:#cfe5e7;min-height:44px}
+
+/* ---------- 狀態列 ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 4px;gap:10px;flex-wrap:wrap}
+.topbar h2{margin:0;font-size:24px;font-weight:800}
+.badge{font-family:Consolas,monospace;font-size:17px;padding:6px 14px;border:1px solid #6b3a4a;background:#2a141c;border-radius:3px;color:#ffd6e2;white-space:nowrap}
+.badge.up{border-color:#2f7a5c;background:#0f2a20;color:#b9ffe0}
+.badge.down{border-color:#8a5a2a;background:#2a1c0e;color:#ffd9b0}
+.badge.uni{border-color:#2f6a7a;background:#0e2328;color:#bff6ff}
+.badge.rest{border-color:#4a5a5e;background:#172024;color:#cfdadc}
+.hintline{padding:0 18px 10px;color:var(--muted);font-size:14px;border-bottom:1px solid var(--line)}
+
+.grid2{display:grid;grid-template-columns:1.75fr 1fr;border-bottom:1px solid var(--line)}
+.cell{padding:10px 16px 14px;min-width:0}
+.cell+.cell{border-left:1px solid var(--line)}
+h3{margin:2px 0 8px;font-size:17px;color:var(--cyan);font-weight:700}
+h3 span{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+
+/* ---------- 3D 動畫 ---------- */
+.sceneWrap{position:relative}
+#scene{width:100%;height:360px;border-radius:4px;overflow:hidden;background:#0c181c;border:1px solid var(--line);cursor:grab}
+#scene:active{cursor:grabbing}
+#scene canvas{display:block}
+.sceneTools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.sceneTools button{background:rgba(12,24,28,.82);font-size:12.5px;padding:5px 9px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sceneHint{position:absolute;left:8px;bottom:8px;font-size:11.5px;color:#9fc3c8;background:rgba(7,16,19,.72);
+  padding:3px 8px;border-radius:4px;pointer-events:none;max-width:calc(100% - 16px)}
+.hint-touch{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.legend b.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:3px}
+
+/* ---------- 即時數據 ---------- */
+.live{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.live .wide{grid-column:1/-1}
+.ro{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0}
+.ro .lab{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.ro .val{font-family:Consolas,monospace;font-size:26px;font-weight:700;margin-top:2px;white-space:nowrap}
+.ro .val small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
+.ro.small .val{font-size:19px}
+.gauge{position:relative;height:8px;background:#0a1416;border:1px solid #23414a;border-radius:4px;margin-top:6px}
+.gauge .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#7fa5ab}
+.gauge .fill{position:absolute;top:0;bottom:0;border-radius:3px}
+.gscale{display:flex;justify-content:space-between;font-size:10.5px;color:#5f7f85;margin-top:2px}
+.dirnote{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+/* ---------- 播放控制 ---------- */
+.controls{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:#0b1619}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.keys button{font-size:12.5px;padding:5px 8px;line-height:1.15;flex:0 0 auto}
+.keys button small{display:block;font-size:10.5px;color:var(--muted)}
+.transport{display:flex;align-items:center;gap:10px;flex:1;min-width:300px}
+.play{width:46px;height:38px;flex:0 0 auto;background:var(--yellow);color:#111;border:none;font-size:18px;font-weight:900;
+  clip-path:polygon(0 0,85% 0,100% 25%,100% 100%,15% 100%,0 75%)}
+#timeSlider{flex:1;min-width:120px;accent-color:var(--cyan)}
+#timeLabel{font-family:Consolas,monospace;font-size:15px;min-width:92px;text-align:right;white-space:nowrap}
+select{background:#15292e;color:var(--text);border:1px solid #2c4c54;border-radius:4px;padding:6px;font-family:inherit;font-size:13px}
+
+/* ---------- 選項 + 頻閃 ---------- */
+.toggles{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:#cfe5e7}
+.toggles label{cursor:pointer;user-select:none;-webkit-user-select:none}
+.toggles input[type=checkbox]{accent-color:var(--cyan);vertical-align:middle}
+.strobeCtl{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:4px 10px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+.strobeCtl input[type=number]{width:76px;background:#0a1416;color:var(--text);border:1px solid #2c4c54;border-radius:3px;padding:5px 6px;font-family:Consolas,monospace}
+#strobeInfo{font-size:12px}
+
+/* ---------- 線圖 ---------- */
+.graphs{display:grid;grid-template-columns:repeat(3,1fr)}
+.gcard{padding:10px 12px 12px;min-width:0}
+.gcard+.gcard{border-left:1px solid var(--line)}
+.gcard canvas{width:100%;height:250px;display:block}
+.ghint{font-size:12.5px;color:var(--muted);margin-top:2px;text-align:center}
+
+/* ---------- 關係 ---------- */
+.relations{border-top:1px solid var(--line);padding:12px 16px 16px}
+.relchain{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.relbox{padding:8px 16px;border-radius:5px;font-weight:700;border:1px solid;font-size:15px}
+.relbox.s{color:var(--s);border-color:var(--s);background:rgba(255,209,102,.08)}
+.relbox.v{color:var(--v);border-color:var(--v);background:rgba(94,230,214,.08)}
+.relbox.a{color:var(--a);border-color:var(--a);background:rgba(255,143,177,.08)}
+.relarrow{display:flex;flex-direction:column;align-items:center;font-size:12.5px;color:#cfe5e7;min-width:96px}
+.relarrow div:first-child{border-bottom:1px solid #4c6c72;padding-bottom:2px}
+.relarrow.single div:first-child{border-bottom:none}
+.relvals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.relvals > div{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:8px 10px;font-size:13.5px;line-height:1.7}
+.relvals .wide{grid-column:1/-1}
+.relvals b{font-family:Consolas,monospace;font-size:14.5px}
+.cs{color:var(--s)} .cv{color:var(--v)} .ca{color:var(--a)} .cn{color:var(--neg)}
+
+/* ---------- 編輯器 ---------- */
+#editor{padding:4px 16px 16px}
+.modeRow{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;font-size:14px}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-bottom:10px}
+.prow{display:grid;grid-template-columns:120px 1fr 78px 52px;align-items:center;gap:8px;font-size:13.5px}
+.prow input[type=range]{accent-color:var(--cyan);width:100%}
+.prow input[type=number]{width:100%;background:#0a1416;color:var(--text);border:1px solid #2c4c54;border-radius:3px;padding:4px 6px;font-family:Consolas,monospace}
+.prow .unit{color:var(--muted);font-size:12px}
+.prow.disabled{opacity:.35;pointer-events:none}
+.stages{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stage{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.stage .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.stage .sh b{color:var(--yellow)}
+.stage .sh span{font-size:12px;color:var(--muted);font-family:Consolas,monospace}
+.stage .prow{margin:4px 0}
+.chk{font-size:13px;margin:6px 0 2px;color:#cfe5e7}
+.chk input{accent-color:var(--yellow);vertical-align:middle}
+.edfoot{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
+
+/* ---------- 只在有滑鼠時才有 hover 效果（避免觸控「黏住」） ---------- */
+@media (hover:hover){
+  button:hover{border-color:var(--cyan);background:#1a343a}
+  .play:hover{background:#fff07a}
+  .ptoggle:hover{background:rgba(79,227,230,.06)}
+}
+
+/* ================= 響應式 ================= */
+@media (max-width:1100px){
+  .pgroups{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1000px){
+  .grid2{grid-template-columns:1fr}
+  .cell+.cell{border-left:none;border-top:1px solid var(--line)}
+  .live{grid-template-columns:repeat(3,1fr)}
+  .live .wide{grid-column:auto}
+  #scene{height:340px}
+}
+@media (max-width:720px){
+  .wrap{padding-top:10px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  h1{font-size:26px;margin-bottom:10px}
+  h1 small{display:block;margin:4px 0 0}
+  .ptoggle{padding:10px 12px 6px}
+  .ptoggle .pt-main{font-size:16px}
+  .ptoggle .pt-main small{display:none}
+  .pgroups{gap:8px;padding:4px 10px 8px}
+  .pdesc{margin:0 10px 10px;font-size:13.5px}
+  .topbar{padding:10px 12px 4px}
+  .topbar h2{font-size:20px}
+  .badge{font-size:14px;padding:4px 10px}
+  .hintline{padding:0 12px 8px;font-size:13px}
+  .cell{padding:10px 10px 12px}
+  #scene{height:290px}
+  .sceneHint{font-size:10.5px}
+  .graphs{grid-template-columns:1fr}
+  .gcard+.gcard{border-left:none;border-top:1px solid var(--line)}
+  .gcard canvas{height:220px}
+  .controls{flex-direction:column;align-items:stretch;padding:10px}
+  .keys{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;order:2;scrollbar-width:thin}
+  .transport{min-width:0;flex-wrap:wrap}
+  #timeSlider{flex:1 1 100%;order:-1}
+  #timeLabel{margin-right:auto;text-align:left}
+  .toggles{padding:8px 10px;gap:6px 14px}
+  .strobeCtl{width:100%}
+  .relations{padding:10px}
+  .relbox{padding:6px 10px;font-size:14px}
+  .relarrow{min-width:64px;font-size:12px}
+  .relvals,.egrid,.stages{grid-template-columns:1fr}
+  #editor{padding:4px 10px 12px}
+  .prow{grid-template-columns:1fr 84px 44px;gap:4px 8px}
+  .prow label{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .pgroups{grid-template-columns:1fr}
+  .live{grid-template-columns:1fr 1fr}
+  .ro{padding:7px 10px}
+  .ro .val{font-size:20px}
+  .ro.small .val{font-size:17px}
+  #scene{height:260px}
+  .ptoggle .pt-cur{max-width:55%}
+}
+@media (pointer:coarse){
+  button{min-height:40px;padding:8px 12px}
+  .pgroup button{min-height:42px}
+  .keys button{min-height:44px}
+  .play{height:42px;width:50px}
+  .sceneTools button{min-height:36px;padding:6px 10px}
+  select,input[type=number],.prow input[type=number],.strobeCtl input[type=number]{font-size:16px;min-height:38px}
+  input[type=range]{height:32px}
+  .toggles label{padding:6px 0}
+  .toggles input[type=checkbox],.chk input{width:20px;height:20px}
+}
+@media (hover:none) and (pointer:coarse){
+  .hint-mouse{display:none}
+  .hint-touch{display:inline}
+}
+</style>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -151,6 +380,751 @@
   <footer>BK2 Ch2 直線運動 · 2.2 運動線圖 互動模擬 · three.js</footer>
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ================= 共用顏色 ================= */
+const COL = { s:'#ffd166', v:'#5ee6d6', a:'#ff8fb1', neg:'#ff9f5a' };
+
+/* ================= 運動模型與數學工具 ================= */
+function niceStep(range, target){
+  const raw = range/target, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw/mag;
+  return (n<1.5?1:n<3?2:n<7?5:10)*mag;
+}
+function niceRange(min, max){
+  if (max-min < 1e-9){ min -= 1; max += 1; }
+  const step = niceStep(max-min, 5);
+  if (min<0 && -min < 0.03*step) min = 0;
+  if (max>0 && max < 0.03*step) max = 0;
+  if (max-min < 1e-9){ max = min + step; }
+  return { lo: Math.floor(min/step+1e-9)*step, hi: Math.ceil(max/step-1e-9)*step, step };
+}
+const fmtNum = x => String(+x.toFixed(6));
+function fs(x, d=2){ if (Math.abs(x) < 0.5*Math.pow(10,-d)) x = 0; const s = x.toFixed(d); return x>0 ? '+'+s : s; }
+function fu(x, d=2){ if (Math.abs(x) < 0.5*Math.pow(10,-d)) x = 0; return Math.abs(x).toFixed(d); }
+
+function buildMotion(c){
+  const segs = []; let tt = 0, s = c.s0, v = c.u;
+  c.stages.forEach((st,i)=>{
+    const jump = i>0 && st.setV;
+    if (jump) v = st.v;
+    const dt = Math.max(0.1, st.dt);
+    segs.push({ t0:tt, t1:tt+dt, s0:s, v0:v, a:st.a, jump });
+    s = s + v*dt + 0.5*st.a*dt*dt; v = v + st.a*dt; tt += dt;
+  });
+  return { segs, T:tt };
+}
+function valIn(g, tau, key){
+  if (key==='s') return g.s0 + g.v0*tau + 0.5*g.a*tau*tau;
+  if (key==='v') return g.v0 + g.a*tau;
+  return g.a;
+}
+function stateAt(motion, tq){
+  const S = motion.segs; let idx = S.length-1;
+  for (let i=0;i<S.length;i++){ if (tq < S[i].t1 || i===S.length-1){ idx=i; break; } }
+  const g = S[idx], tau = Math.max(0, Math.min(tq, g.t1) - g.t0);
+  return { s:valIn(g,tau,'s'), v:valIn(g,tau,'v'), a:g.a, idx };
+}
+function sampleMotion(motion){
+  const segPts = [], flat = []; let pos = 0, neg = 0;
+  motion.segs.forEach(g=>{
+    const n = Math.max(2, Math.ceil((g.t1-g.t0)/0.01)), pts = [];
+    for (let k=0;k<=n;k++){
+      const tau = (g.t1-g.t0)*k/n, s = valIn(g,tau,'s');
+      if (flat.length){ const ds = s - flat[flat.length-1].s; if (ds>0) pos += ds; else neg += ds; }
+      const p = { t:g.t0+tau, s, v:valIn(g,tau,'v'), a:g.a, pos, neg };
+      pts.push(p); flat.push(p);
+    }
+    segPts.push(pts);
+  });
+  return { segPts, flat };
+}
+function areasAt(smp, tq, st){
+  const F = smp.flat; let lo = 0, hi = F.length-1;
+  while (lo<hi){ const m = (lo+hi+1)>>1; if (F[m].t <= tq) lo = m; else hi = m-1; }
+  const p = F[lo], ds = st.s - p.s;
+  let pos = p.pos, neg = p.neg; if (ds>0) pos += ds; else neg += ds;
+  return { pos, neg, dist: pos - neg };
+}
+function computeRanges(cfg, smp){
+  let sMin=Math.min(0,cfg.s0), sMax=Math.max(0,cfg.s0), vMin=0, vMax=0, aMin=0, aMax=0;
+  for (const p of smp.flat){
+    sMin=Math.min(sMin,p.s); sMax=Math.max(sMax,p.s);
+    vMin=Math.min(vMin,p.v); vMax=Math.max(vMax,p.v);
+    aMin=Math.min(aMin,p.a); aMax=Math.max(aMax,p.a);
+  }
+  return { s:niceRange(sMin,sMax), v:niceRange(vMin,vMax), a:niceRange(aMin,aMax),
+           sMin, sMax, sAbs:Math.max(Math.abs(sMin),Math.abs(sMax),1e-9),
+           vAbs:Math.max(Math.abs(vMin),Math.abs(vMax)), aAbs:Math.max(Math.abs(aMin),Math.abs(aMax)) };
+}
+function autoStrobeInterval(T){
+  for (const d of [0.2,0.25,0.5,1,2,5]) if (T/d <= 30) return d;
+  return 10;
+}
+
+/* ================= s–t / v–t / a–t 線圖（Canvas 2D） ================= */
+function hexA(hex, a){ const n = parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+
+function setupCanvas(G){
+  const r = G.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+  G.cv.width = Math.max(1, Math.round(r.width*dpr)); G.cv.height = Math.max(1, Math.round(r.height*dpr));
+  G.ctx = G.cv.getContext('2d'); G.ctx.setTransform(dpr,0,0,dpr,0,0); G.w = r.width; G.h = r.height;
+}
+
+function initGraphs(){
+  const graphs = [
+    { key:'s', cv:document.getElementById('cvS'), color:COL.s, ylab:'s / m',      tangentKey:'v' },
+    { key:'v', cv:document.getElementById('cvV'), color:COL.v, ylab:'v / m s⁻¹',  tangentKey:'a', area:true, aUnit:'m' },
+    { key:'a', cv:document.getElementById('cvA'), color:COL.a, ylab:'a / m s⁻²' },
+  ];
+  graphs.forEach(G => { setupCanvas(G); new ResizeObserver(() => setupCanvas(G)).observe(G.cv); });
+  return graphs;
+}
+
+function drawGraph(G, D){
+  const { t, st, motion, smp, R, cfg, opt } = D;
+  const ctx = G.ctx, w = G.w, h = G.h; if (!ctx || w < 20) return;
+  ctx.clearRect(0,0,w,h);
+  const narrow = w < 340;
+  const P = { l: narrow?46:54, r:14, t:22, b:36 }, pw = w-P.l-P.r, ph = h-P.t-P.b;
+  const T = motion.T, rg = R[G.key], key = G.key;
+  const X = tt => P.l + tt/T*pw, Y = v => P.t + (rg.hi-v)/(rg.hi-rg.lo)*ph;
+  ctx.font = '11px Consolas, monospace'; ctx.lineWidth = 1;
+
+  const xs = niceStep(T, narrow ? 4 : 6);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let i=0; i*xs <= T+1e-9; i++){
+    const tt = i*xs, x = X(tt);
+    ctx.strokeStyle = '#173238'; ctx.beginPath(); ctx.moveTo(x,P.t); ctx.lineTo(x,P.t+ph); ctx.stroke();
+    ctx.fillStyle = '#8fb1b6'; ctx.fillText(fmtNum(tt), x, P.t+ph+5);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const ny = Math.round((rg.hi-rg.lo)/rg.step);
+  for (let i=0; i<=ny; i++){
+    const v = rg.lo + i*rg.step, y = Y(v);
+    ctx.strokeStyle = '#173238'; ctx.beginPath(); ctx.moveTo(P.l,y); ctx.lineTo(P.l+pw,y); ctx.stroke();
+    ctx.fillStyle = '#8fb1b6'; ctx.fillText(fmtNum(v), P.l-6, y);
+  }
+  ctx.save(); ctx.setLineDash([2,4]); ctx.strokeStyle = 'rgba(255,225,77,.25)';
+  motion.segs.forEach((g,i)=>{ if (i>0){ const x = X(g.t0); ctx.beginPath(); ctx.moveTo(x,P.t); ctx.lineTo(x,P.t+ph); ctx.stroke(); } });
+  ctx.restore();
+  ctx.strokeStyle = '#8fb1b6'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(P.l, Y(0)); ctx.lineTo(P.l+pw, Y(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(P.l, P.t); ctx.lineTo(P.l, P.t+ph); ctx.stroke();
+  ctx.fillStyle = '#cfe5e7'; ctx.font = 'italic 12px "Noto Sans TC",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(G.ylab, 6, P.t-6);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('t / s', P.l+pw, P.t+ph+20);
+
+  const buildPath = (tc, closeArea) => {
+    const path = new Path2D();
+    if (closeArea) path.moveTo(X(0), Y(0));
+    motion.segs.forEach((g,i)=>{
+      if (g.t0 > tc + 1e-12) return;
+      const pts = smp.segPts[i]; let started = closeArea;
+      for (const p of pts){
+        if (p.t > tc) break;
+        const x = X(p.t), y = Y(p[key]);
+        if (!started){ path.moveTo(x,y); started = true; } else path.lineTo(x,y);
+      }
+      if (tc < g.t1){ const v = valIn(g, tc-g.t0, key); if (!started) path.moveTo(X(tc),Y(v)); else path.lineTo(X(tc), Y(v)); }
+    });
+    if (closeArea){ path.lineTo(X(tc), Y(0)); path.closePath(); }
+    return path;
+  };
+  const drawJumps = (tc, alpha) => {
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle = hexA(G.color, alpha*0.8); ctx.lineWidth = 1.5;
+    motion.segs.forEach((g,i)=>{
+      if (i===0 || g.t0 > tc + 1e-12) return;
+      const pg = motion.segs[i-1], v1 = valIn(pg, pg.t1-pg.t0, key), v2 = valIn(g, 0, key);
+      if (Math.abs(v1-v2) > 1e-9){ ctx.beginPath(); ctx.moveTo(X(g.t0),Y(v1)); ctx.lineTo(X(g.t0),Y(v2)); ctx.stroke(); }
+    });
+    ctx.restore();
+  };
+
+  if (G.area && opt.area && t > 0){
+    const path = buildPath(t, true), y0 = Y(0);
+    ctx.save(); ctx.beginPath(); ctx.rect(P.l, P.t, pw, Math.max(0,y0-P.t)); ctx.clip();
+    ctx.fillStyle = hexA(G.color, 0.22); ctx.fill(path); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(P.l, y0, pw, Math.max(0,P.t+ph-y0)); ctx.clip();
+    ctx.fillStyle = hexA(COL.neg, 0.25); ctx.fill(path); ctx.restore();
+  }
+  if (opt.full){
+    ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = G.color; ctx.lineWidth = 2;
+    ctx.stroke(buildPath(T, false)); ctx.restore(); drawJumps(T, 0.3);
+  }
+  ctx.save(); ctx.strokeStyle = G.color; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+  ctx.shadowColor = G.color; ctx.shadowBlur = 6; ctx.stroke(buildPath(t, false)); ctx.restore();
+  drawJumps(t, 1);
+
+  const val = st[key], px = X(t), py = Y(val);
+  ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle = 'rgba(255,255,255,.28)';
+  ctx.beginPath(); ctx.moveTo(px,P.t); ctx.lineTo(px,P.t+ph); ctx.stroke(); ctx.restore();
+
+  if (G.tangentKey && opt.tangent){
+    const m = st[G.tangentKey], kx = pw/T, ky = ph/(rg.hi-rg.lo);
+    let dx = kx, dy = -m*ky; const len = Math.hypot(dx,dy); dx/=len; dy/=len;
+    const tl = narrow ? 55 : 75;
+    ctx.save(); ctx.beginPath(); ctx.rect(P.l,P.t,pw,ph); ctx.clip();
+    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = .85; ctx.lineWidth = 1.6; ctx.setLineDash([7,4]);
+    ctx.beginPath(); ctx.moveTo(px-dx*tl, py-dy*tl); ctx.lineTo(px+dx*tl, py+dy*tl); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = G.tangentKey==='v' ? COL.v : COL.a;
+    ctx.font = 'bold 12px "Noto Sans TC",sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(`斜率 = ${fs(m)} ${G.tangentKey==='v'?'(= v)':'(= a)'}`, P.l+pw-4, P.t+2);
+  }
+  if (G.area && opt.area){
+    ctx.fillStyle = COL.s; ctx.font = 'bold 12px "Noto Sans TC",sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`面積 = ${fs(st.s - cfg.s0)} ${G.aUnit}`, P.l+6, P.t + (narrow ? 18 : 2));
+  }
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = G.color; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = G.color; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2); ctx.fill();
+  ctx.font = 'bold 12px Consolas, monospace'; ctx.textBaseline = 'bottom';
+  const lbl = `${key} = ${fs(val)}`, right = px > P.l + pw - 90;
+  ctx.textAlign = right ? 'right' : 'left'; ctx.fillStyle = G.color;
+  ctx.fillText(lbl, px + (right?-8:8), py - 6);
+}
+
+/* ================= three.js 場景 ================= */
+const renderScale = () => Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);     ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function disposeObj(o){
+  o.traverse(c=>{
+    if (c.geometry && !c.isSprite) c.geometry.dispose();
+    if (c.material){ (Array.isArray(c.material)?c.material:[c.material]).forEach(m=>{ if (m.map) m.map.dispose(); m.dispose(); }); }
+  });
+}
+
+class MotionScene {
+  constructor(el){
+    this.el = el;
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+    r.setPixelRatio(renderScale());
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    el.appendChild(r.domElement);
+    this.maxAniso = r.capabilities.getMaxAnisotropy();
+
+    const scene = this.scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c181c);
+    scene.fog = new THREE.Fog(0x0c181c, 60, 170);
+    this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 400);
+    scene.add(new THREE.HemisphereLight(0xcff6ff, 0x16262a, 1.0));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.3); dl.position.set(6,14,10); scene.add(dl);
+    this.grid = new THREE.GridHelper(160, 80, 0x1f4048, 0x142a2f);
+    this.grid.position.y = -0.4; scene.add(this.grid);
+
+    const c = this.controls = new OrbitControls(this.camera, r.domElement);
+    c.enableDamping = true; c.dampingFactor = 0.12;
+    c.screenSpacePanning = true;
+    c.zoomToCursor = true;
+    c.minDistance = 3; c.maxDistance = 90;
+    c.mouseButtons = { LEFT:THREE.MOUSE.PAN, MIDDLE:THREE.MOUSE.DOLLY, RIGHT:THREE.MOUSE.ROTATE };
+    c.touches = { ONE:THREE.TOUCH.PAN, TWO:THREE.TOUCH.DOLLY_ROTATE };
+    c.addEventListener('start', () => { this.userMoved = true; });
+
+    this.world = null; this.markerGroup = null; this.refs = {}; this.mode = null; this.R = null;
+    this.mapS = s => s; this.worldL = 18; this.userMoved = false;
+
+    new ResizeObserver(() => this.resize()).observe(el);
+  }
+
+  resize(){
+    const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
+    this.renderer.setPixelRatio(renderScale());
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w/h; this.camera.updateProjectionMatrix();
+    if (!this.userMoved) this.fitView();
+  }
+  fitView(){
+    const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return;
+    const cam = this.camera, c = this.controls;
+    cam.aspect = w/h; cam.updateProjectionMatrix();
+    const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+    if (this.mode === 'ball'){
+      const D = Math.max((this.worldL+3)/(2*tanH), 9/(2*tanH*cam.aspect));
+      cam.position.set(0, 1.2, D); c.target.set(0, 0, 0);
+      c.maxPolarAngle = Math.PI*0.85;
+    } else {
+      const D = Math.max((this.worldL+4.5)/(2*tanH*cam.aspect), 9);
+      cam.position.set(0, D*0.36, D); c.target.set(0, 0.5, 0);
+      c.maxPolarAngle = Math.PI*0.48;
+    }
+    c.maxDistance = Math.max(90, cam.position.distanceTo(c.target)*2.5);
+    c.update();
+    this.userMoved = false;
+  }
+  resetView(){ this.fitView(); }
+  setInteractive(on){
+    this.controls.enabled = on;
+    this.renderer.domElement.style.touchAction = on ? 'none' : 'pan-y';
+  }
+  render(){
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  makeLabel(text, { color='#d8eef0', size=0.42, bold=false, bg=true } = {}){
+    const fsz = 128, padX = bg ? fsz*0.38 : fsz*0.12, H = Math.ceil(fsz*(bg ? 1.45 : 1.25));
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    const font = `${bold?700:500} ${fsz}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+    ctx.font = font;
+    const W = Math.ceil(ctx.measureText(text).width + padX*2);
+    cv.width = W; cv.height = H;
+    if (bg){
+      ctx.fillStyle = 'rgba(7,16,19,0.84)'; roundRect(ctx, 0, 0, W, H, H*0.28); ctx.fill();
+      ctx.strokeStyle = 'rgba(143,184,191,0.35)'; ctx.lineWidth = 4; roundRect(ctx, 2, 2, W-4, H-4, H*0.28-2); ctx.stroke();
+    }
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = color; ctx.fillText(text, W/2, H/2 + fsz*0.05);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = this.maxAniso;
+    tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false, depthWrite:false }));
+    sp.scale.set(size*W/H, size, 1);
+    sp.renderOrder = 10;
+    return sp;
+  }
+
+  _makeArrow(color){
+    const mat = new THREE.MeshBasicMaterial({ color, side:THREE.DoubleSide });
+    const sg = new THREE.CylinderGeometry(0.07,0.07,1,24); sg.translate(0,0.5,0); sg.rotateZ(-Math.PI/2);
+    const hg = new THREE.ConeGeometry(0.2,1,32);          hg.translate(0,0.5,0); hg.rotateZ(-Math.PI/2);
+    const shaft = new THREE.Mesh(sg, mat), head = new THREE.Mesh(hg, mat);
+    const g = new THREE.Group(); g.add(shaft, head); g.userData = { shaft, head }; return g;
+  }
+  _setArrow(arrow, label, x, val, len, off, show){
+    if (!show || len < 0.04){ arrow.visible = false; if (label) label.visible = false; return; }
+    arrow.visible = true; if (label) label.visible = true;
+    const d = Math.sign(val) || 1, hl = Math.min(0.42, len*0.45), sl = Math.max(0.001, len-hl);
+    arrow.position.set(x, off.y, off.z);
+    arrow.userData.shaft.scale.set(d*sl, 1, 1);
+    arrow.userData.head.scale.set(d*hl, 1, 1);
+    arrow.userData.head.position.x = d*sl;
+    if (label) label.position.set(x + d*(len+0.4), off.y, off.z);
+  }
+
+  build({ mode, R, resetView = false }){
+    const modeChanged = mode !== this.mode;
+    this.mode = mode; this.R = R;
+    if (this.world){ this.scene.remove(this.world); disposeObj(this.world); }
+    this.markerGroup = null;
+    const world = this.world = new THREE.Group(); this.scene.add(world);
+    const refs = this.refs = {};
+    const vert = mode === 'ball';
+    this.worldL = vert ? 11 : 18;
+    let lo = R.sMin, hi = R.sMax;
+    if (hi-lo < 4){ const c=(hi+lo)/2; lo=c-2; hi=c+2; }
+    const k = this.worldL/(hi-lo), sc = (hi+lo)/2;
+    const mapS = this.mapS = s => (s-sc)*k;
+    const L = this.worldL;
+    const step = niceStep(hi-lo, vert?7:9);
+    const i0 = Math.ceil(lo/step - 1e-9), i1 = Math.floor(hi/step + 1e-9);
+
+    if (!vert){
+      this.grid.visible = true;
+      const track = new THREE.Mesh(new THREE.BoxGeometry(L+4,0.14,3), new THREE.MeshStandardMaterial({ color:0x1b3439, roughness:.85 }));
+      track.position.y = -0.07; world.add(track);
+      const lane = new THREE.Mesh(new THREE.BoxGeometry(L+4,0.005,0.06), new THREE.MeshBasicMaterial({ color:0x3b6a72 }));
+      lane.position.set(0,0.004,0); world.add(lane);
+      for (let i=i0; i<=i1; i++){
+        const v = i*step, x = mapS(v), zero = i===0;
+        const tick = new THREE.Mesh(new THREE.BoxGeometry(zero?0.08:0.04,0.02,zero?3:0.55), new THREE.MeshBasicMaterial({ color: zero?0xffd166:0x8fb8bf }));
+        tick.position.set(x,0.01,zero?0:1.22); world.add(tick);
+        const lb = this.makeLabel(zero ? '0 m' : fmtNum(v)+' m', { color: zero?COL.s:'#cfe5e7', size:0.46, bold:zero });
+        lb.position.set(x, 0.05, 2.05); world.add(lb);
+      }
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.4,20), new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0x553d00 }));
+      post.position.set(mapS(0),0.7,-1.35); world.add(post);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.3,0.03), new THREE.MeshStandardMaterial({ color:0xffd166, emissive:0x553d00 }));
+      flag.position.set(mapS(0)+0.25,1.25,-1.35); world.add(flag);
+      const rl = this.makeLabel('參考點 s = 0', { color:COL.s, size:0.42, bold:true });
+      rl.position.set(mapS(0), 1.85, -1.35); world.add(rl);
+
+      const pa = this._makeArrow(0xffe14d); this._setArrow(pa, null, 0, 1, 1.6, {y:0,z:0}, true);
+      pa.position.set(L/2-1.2, 0.08, -1.25); world.add(pa);
+      const pl = this.makeLabel('+ 正方向', { color:'#ffe14d', size:0.48, bold:true });
+      pl.position.set(L/2-0.4, 0.65, -1.25); world.add(pl);
+
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.7,0.45,0.95), new THREE.MeshStandardMaterial({ color:0xff9f43, roughness:.45, metalness:.1 }));
+      body.position.y = 0.47; car.add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.38,0.82), new THREE.MeshStandardMaterial({ color:0x2a4a55, roughness:.2, metalness:.3 }));
+      cab.position.set(-0.12,0.88,0); car.add(cab);
+      [0.3,-0.3].forEach(z=>{
+        const hlm = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.1,0.18), new THREE.MeshBasicMaterial({ color:0xfff3b0 }));
+        hlm.position.set(0.86,0.5,z); car.add(hlm);
+      });
+      const wheels = [];
+      const wg = new THREE.CylinderGeometry(0.24,0.24,0.16,40); wg.rotateX(Math.PI/2);
+      const wm = new THREE.MeshStandardMaterial({ color:0x111618, roughness:.9 });
+      const sm = new THREE.MeshBasicMaterial({ color:0xcfd8da });
+      [[0.55,0.5],[0.55,-0.5],[-0.55,0.5],[-0.55,-0.5]].forEach(([x,z])=>{
+        const w = new THREE.Mesh(wg, wm); w.position.set(x,0.24,z);
+        w.add(new THREE.Mesh(new THREE.BoxGeometry(0.36,0.05,0.17), sm));
+        car.add(w); wheels.push(w);
+      });
+      world.add(car); refs.car = car; refs.wheels = wheels;
+      refs.vOff = { y:1.65, z:0 }; refs.aOff = { y:2.35, z:0 };
+      refs.markerOff = { y:0.14, z:1.0 };
+      refs.vMax = 3.4; refs.aMax = 2.6;
+    } else {
+      this.grid.visible = false;
+      world.rotation.z = Math.PI/2;
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(L+2,0.18,0.18), new THREE.MeshStandardMaterial({ color:0x2a4a52 }));
+      pole.position.set(0,0,-0.8); world.add(pole);
+      for (let i=i0; i<=i1; i++){
+        const v = i*step, x = mapS(v), zero = i===0;
+        const tick = new THREE.Mesh(new THREE.BoxGeometry(zero?0.07:0.04, zero?4.2:0.5, 0.04), new THREE.MeshBasicMaterial({ color: zero?0xffd166:0x8fb8bf }));
+        tick.position.set(x, zero?0.3:1.55, -0.6); world.add(tick);
+        const lb = this.makeLabel(zero ? '0 m（參考點）' : fmtNum(v)+' m', { color: zero?COL.s:'#cfe5e7', size:0.44, bold:zero });
+        lb.position.set(x, zero?3.5:2.5, -0.6); world.add(lb);
+      }
+      const gS = Math.min(0, R.sMin);
+      const ground = new THREE.Mesh(new THREE.BoxGeometry(0.12,9,5), new THREE.MeshStandardMaterial({ color:0x24443f, roughness:.9 }));
+      ground.position.set(mapS(gS)-0.45-0.06, 0, 0); world.add(ground);
+      const pa = this._makeArrow(0xffe14d); this._setArrow(pa, null, 0, 1, 1.6, {y:0,z:0}, true);
+      pa.position.set(L/2-1.8, -3.0, 0); world.add(pa);
+      const pl = this.makeLabel('+ 正方向', { color:'#ffe14d', size:0.48, bold:true });
+      pl.position.set(L/2-2.4, -3.0, 0); world.add(pl);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45,48,32), new THREE.MeshStandardMaterial({ color:0xff9f43, roughness:.35, emissive:0x2a1200 }));
+      world.add(ball); refs.ball = ball;
+      refs.vOff = { y:-1.25, z:0 }; refs.aOff = { y:-2.05, z:0 };
+      refs.markerOff = { y:0.95, z:0 };
+      refs.vMax = 3.0; refs.aMax = 2.4;
+    }
+
+    refs.vArrow = this._makeArrow(0x5ee6d6); refs.aArrow = this._makeArrow(0xff8fb1);
+    refs.vLabel = this.makeLabel('v', { color:COL.v, size:0.6, bold:true, bg:false });
+    refs.aLabel = this.makeLabel('a', { color:COL.a, size:0.6, bold:true, bg:false });
+    world.add(refs.vArrow, refs.aArrow, refs.vLabel, refs.aLabel);
+
+    if (resetView || modeChanged || !this.userMoved) this.fitView();
+  }
+
+  buildMarkers(motion, dT, stateAtFn){
+    if (!this.world) return;
+    if (this.markerGroup){ this.world.remove(this.markerGroup); disposeObj(this.markerGroup); }
+    const g = this.markerGroup = new THREE.Group(); this.world.add(g);
+    const geo  = new THREE.SphereGeometry(0.14, 20, 14);
+    const mPos  = new THREE.MeshBasicMaterial({ color:0x5ee6d6, transparent:true, opacity:.85 });
+    const mNeg  = new THREE.MeshBasicMaterial({ color:0xff9f5a, transparent:true, opacity:.85 });
+    const mZero = new THREE.MeshBasicMaterial({ color:0xcfd8da, transparent:true, opacity:.85 });
+    const off = this.refs.markerOff;
+    for (let i=0; i*dT <= motion.T + 1e-9; i++){
+      const tt = i*dT, st = stateAtFn(Math.min(tt, motion.T));
+      const m = new THREE.Mesh(geo, Math.abs(st.v) < 0.005 ? mZero : (st.v > 0 ? mPos : mNeg));
+      m.position.set(this.mapS(st.s), off.y, off.z);
+      m.userData.t = tt; g.add(m);
+    }
+  }
+
+  update(st, t, opt){
+    const r = this.refs, R = this.R; if (!r.vArrow) return;
+    const x = this.mapS(st.s);
+    if (r.car){ r.car.position.x = x; r.wheels.forEach(w => w.rotation.z = -x/0.24); }
+    if (r.ball) r.ball.position.x = x;
+    this._setArrow(r.vArrow, r.vLabel, x, st.v, R.vAbs>1e-9 ? Math.abs(st.v)/R.vAbs*r.vMax : 0, r.vOff, opt.arrows);
+    this._setArrow(r.aArrow, r.aLabel, x, st.a, R.aAbs>1e-9 ? Math.abs(st.a)/R.aAbs*r.aMax : 0, r.aOff, opt.arrows);
+    if (this.markerGroup) for (const m of this.markerGroup.children) m.visible = opt.strobe && m.userData.t <= t + 1e-9;
+  }
+}
+
+/* ================= 主程式 ================= */
+const $ = id => document.getElementById(id);
+
+const PRESETS = [
+ { cat:'勻速運動', items:[
+  { name:'靜止', s0:8, u:0, stages:[{a:0,dt:6}],
+    desc:'物體停在 s = 8 m。s–t 線圖是<b>水平線</b>（斜率 = 0 → v = 0），v–t 和 a–t 線圖都貼着時間軸。留意：s 不是零，但物體是靜止的。'},
+  { name:'向正方向勻速', s0:0, u:3, stages:[{a:0,dt:6}],
+    desc:'v = +3 m s⁻¹ 保持不變。s–t 線圖是向上傾斜的<b>直線</b>（斜率不變），v–t 線圖是時間軸上方的水平線，a = 0。頻閃點間距相等。'},
+  { name:'向負方向勻速', s0:18, u:-3, stages:[{a:0,dt:6}],
+    desc:'v = −3 m s⁻¹。s–t 線圖斜率為<b>負</b>；v–t 線圖在時間軸<b>下方</b>，面積為負，代表位移指向負方向。'},
+ ]},
+ { cat:'勻加速運動', items:[
+  { name:'從靜止加快', s0:0, u:0, stages:[{a:2,dt:5}],
+    desc:'a = +2 m s⁻²。s–t 線圖是<b>愈來愈斜</b>的曲線；v–t 線圖是通過原點的直線（斜率 = a）；a–t 線圖是時間軸上方的水平線。頻閃點間距愈來愈大。'},
+  { name:'勻減速至靜止', s0:0, u:10, stages:[{a:-2,dt:5}],
+    desc:'u = +10 m s⁻¹、a = −2 m s⁻²：a 與 v <b>異號</b>，所以減慢。s–t 曲線愈來愈平，t = 5 s 時斜率變成零。'},
+  { name:'向負方向加快', s0:0, u:0, stages:[{a:-2,dt:5}],
+    desc:'a = −2 m s⁻²，但物體正在<b>加快</b>！因為 v 也是負數（a 與 v 同號）。加速度為負數不一定代表減慢。'},
+  { name:'向負方向減慢', s0:25, u:-10, stages:[{a:2,dt:5}],
+    desc:'a = +2 m s⁻²，但物體正在<b>減慢</b>，因為 v 是負數（a 與 v 異號）。v–t 線圖從時間軸下方升向時間軸。'},
+ ]},
+ { cat:'改變運動方向', items:[
+  { name:'減速後反向', s0:0, u:8, stages:[{a:-2,dt:8}],
+    desc:'a 一直是 −2 m s⁻²。t = 4 s 時 v = 0（瞬時靜止），之後向負方向加快。v–t 線圖<b>穿過時間軸</b>代表運動方向改變；同一刻 s–t 線圖到達最高點（切線水平）。'},
+  { name:'沿斜面上下的小車', s0:0, u:3, stages:[{a:-1,dt:5}],
+    desc:'小車被推上光滑斜面（取沿斜面向上為正）。t = 3 s 到達最高點後下滑。v–t 圖：正面積 4.5 m、負面積 −2 m → 位移 = 2.5 m，移動距離 = 6.5 m。'},
+  { name:'向上拋球', mode:'ball', s0:0, u:15, stages:[{a:-9.81,dt:3.058}],
+    desc:'取向上為正，a = −9.81 m s⁻²（一直向下）。在最高點 v = 0 但 a <b>仍然</b>是 −9.81 m s⁻²。v–t 線圖是一條直線，正面積 = 負面積，所以球回到起點時位移為零。'},
+  { name:'自由下落', mode:'ball', s0:20, u:0, stages:[{a:-9.81,dt:2.019}],
+    desc:'小球從 20 m 高處靜止釋放（取向上為正）。v 愈來愈負，s–t 曲線向下彎而且愈來愈斜。'},
+ ]},
+ { cat:'多階段運動', items:[
+  { name:'列車：加速→勻速→減速', s0:0, u:0, stages:[{a:1.5,dt:4},{a:0,dt:6},{a:-2,dt:3}],
+    desc:'0–4 s 勻加速、4–10 s 勻速、10–13 s 勻減速至靜止。a–t 線圖由三段水平線組成；v–t 線圖下方的總面積（梯形）就是兩站之間的距離。'},
+  { name:'前進→停下→後退', s0:0, u:2, stages:[{a:0,dt:4},{a:0,dt:4,setV:true,v:0},{a:0,dt:8,setV:true,v:-1.5}],
+    desc:'每段都是勻速，速度在階段之間突然改變（理想化）。s–t 線圖由三段直線組成：斜率 正 → 零 → 負。最後位移 = −4 m，但移動距離 = 20 m。'},
+  { name:'來回運動（a 改變正負號）', s0:0, u:0, stages:[{a:2,dt:3},{a:-2,dt:6},{a:2,dt:3}],
+    desc:'a = +2 → −2 → +2 m s⁻²。t = 3 s 時 a 變號，但物體<b>沒有</b>改變方向（仍然向正方向，只是開始減慢）；t = 6 s 時 v = 0，離起點最遠（18 m），之後才反向，最後回到起點。'},
+ ]},
+];
+
+let cfg, motion, smp, R, t = 0, playing = false, speed = 1, dirty = false, activePreset = null;
+const opt = { tangent:true, area:true, full:false, strobe:true, arrows:true };
+const strobe = { mode:'auto', value:0.5 };
+const MAX_MARKERS = 300;
+
+const view = new MotionScene($('scene'));
+const graphs = initGraphs();
+const stAt = tq => stateAt(motion, tq);
+
+function rebuild(resetView = false){
+  motion = buildMotion(cfg); smp = sampleMotion(motion); R = computeRanges(cfg, smp);
+  t = Math.min(t, motion.T);
+  view.build({ mode:cfg.mode, R, resetView });
+  applyStrobe(); buildKeys(); updateStageRanges();
+}
+
+function applyStrobe(){
+  if (!motion) return;
+  const T = motion.T;
+  let d = strobe.mode === 'auto' ? autoStrobeInterval(T) : strobe.value, note = '';
+  if (!(d > 0)) d = autoStrobeInterval(T);
+  if (T/d > MAX_MARKERS){ d = Math.ceil(T/MAX_MARKERS*100)/100; note = '（間隔太細，已自動調整）'; }
+  const n = Math.floor(T/d + 1e-9) + 1;
+  view.buildMarkers(motion, d, stAt);
+  $('strobeDt').textContent = `每 ${fmtNum(d)} s`;
+  $('strobeInfo').textContent = `${strobe.mode==='auto' ? `= ${fmtNum(d)} s，` : ''}共 ${n} 點${note}`;
+}
+$('strobeSel').onchange = e => {
+  const v = e.target.value;
+  $('strobeCustomWrap').hidden = v !== 'custom';
+  if (v === 'auto') strobe.mode = 'auto';
+  else if (v === 'custom'){ strobe.mode = 'fixed'; strobe.value = +$('strobeCustom').value || 0.5; }
+  else { strobe.mode = 'fixed'; strobe.value = +v; }
+  applyStrobe();
+};
+$('strobeCustom').oninput = e => {
+  const v = +e.target.value;
+  if (v > 0){ strobe.value = v; applyStrobe(); }
+};
+
+function describe(st){
+  const pw = cfg.mode==='ball' ? '向上' : '向右', nw = cfg.mode==='ball' ? '向下' : '向左';
+  const vz = Math.abs(st.v) < 0.005, az = Math.abs(st.a) < 1e-9;
+  const dir = st.v > 0 ? `向正方向（${pw}）` : `向負方向（${nw}）`;
+  let title, hint, cls;
+  if (vz && az){ title='靜止'; cls='rest'; hint='v = 0、a = 0：s–t 線圖是水平線，v–t 和 a–t 線圖貼着時間軸。'; }
+  else if (vz){ title='瞬時靜止'; cls='rest'; hint='v = 0 但 a ≠ 0：物體只在這一刻靜止，速度會隨即改變；s–t 線圖的切線在此刻是水平的。'; }
+  else if (az){ title=dir+'勻速運動'; cls='uni'; hint='a = 0：速度不變 → s–t 線圖是直線，v–t 線圖是水平線。'; }
+  else if (Math.sign(st.a) === Math.sign(st.v)){ title=dir+'加快'; cls='up'; hint='a 與 v 同號 → 速率增加：s–t 線圖愈來愈斜，v–t 線圖遠離時間軸。'; }
+  else { title=dir+'減慢'; cls='down'; hint='a 與 v 異號 → 速率減少：s–t 線圖愈來愈平，v–t 線圖趨向時間軸。'; }
+  const sv = vz ? 'v = 0' : (st.v>0 ? 'v > 0' : 'v < 0'), sa = az ? 'a = 0' : (st.a>0 ? 'a > 0' : 'a < 0');
+  return { title, hint, cls, badge:`${sv}  ·  ${sa}` };
+}
+function setGauge(el, val, max){
+  const f = Math.min(1, Math.abs(val)/(max||1)) * 50;
+  el.style.width = f + '%'; el.style.left = val >= 0 ? '50%' : (50-f) + '%';
+}
+let lastTitle = '';
+function updateUI(st, ar){
+  const d = describe(st);
+  if (d.title !== lastTitle){ $('stateTitle').textContent = d.title; lastTitle = d.title; }
+  $('stateBadge').textContent = d.badge; $('stateBadge').className = 'badge ' + d.cls;
+  $('stateHint').textContent = d.hint;
+  $('roT').innerHTML = `${t.toFixed(2)}<small>s</small>`;
+  $('roS').innerHTML = `${fs(st.s)}<small>m</small>`;
+  $('roV').innerHTML = `${fs(st.v)}<small>m s⁻¹</small>`;
+  $('roA').innerHTML = `${fs(st.a)}<small>m s⁻²</small>`;
+  $('roSp').innerHTML = `${fu(st.v)}<small>m s⁻¹</small>`;
+  $('roD').innerHTML = `${fu(ar.dist)}<small>m</small>`;
+  const vert = cfg.mode==='ball';
+  $('vDir').textContent = Math.abs(st.v)<0.005 ? '' : (st.v>0 ? (vert?'↑ 向上':'→ 向右') : (vert?'↓ 向下':'← 向左'));
+  $('dirNote').textContent = `正方向：${vert?'向上 ↑':'向右 →'}　·　參考點：s = 0　·　初始位置 s₀ = ${fs(cfg.s0)} m`;
+  setGauge($('gS'), st.s, R.sAbs); setGauge($('gV'), st.v, R.vAbs); setGauge($('gA'), st.a, R.aAbs);
+  $('rT1').textContent = t.toFixed(2); $('rT2').textContent = t.toFixed(2);
+  $('r1').textContent = fs(st.v); $('r2').textContent = fs(st.a);
+  $('r3p').textContent = fs(ar.pos); $('r3n').textContent = fs(ar.neg);
+  $('r3').textContent = fs(st.s - cfg.s0); $('r3d').textContent = fu(ar.dist);
+  $('timeSlider').value = Math.round(t/motion.T*1000);
+  $('timeLabel').textContent = `${t.toFixed(2)} / ${motion.T.toFixed(2)} s`;
+  $('playBtn').textContent = playing ? '❚❚' : '▶';
+}
+
+function buildKeys(){
+  const arr = [{ t:0, label:'開始' }];
+  motion.segs.forEach((g,i)=>{
+    if (i>0) arr.push({ t:g.t0, label:`階段 ${i+1}` });
+    if (Math.abs(g.a) > 1e-9){
+      const tau = -g.v0/g.a;
+      if (tau > 1e-6 && tau < g.t1-g.t0-1e-6) arr.push({ t:g.t0+tau, label:'v = 0' });
+    }
+  });
+  arr.push({ t:motion.T, label:'結束' });
+  arr.sort((a,b)=>a.t-b.t);
+  const keys = arr.filter((k,i)=> i===0 || Math.abs(k.t-arr[i-1].t) > 1e-3);
+  const box = $('keyMoments'); box.innerHTML = '';
+  keys.forEach(k=>{
+    const b = document.createElement('button');
+    b.innerHTML = `${k.label}<small>${k.t.toFixed(2)} s</small>`;
+    b.onclick = () => { t = k.t; playing = false; };
+    box.appendChild(b);
+  });
+}
+
+const presetFrame = $('presetFrame'), presetToggle = $('presetToggle');
+function setPresetCollapsed(c){
+  presetFrame.classList.toggle('collapsed', c);
+  presetToggle.setAttribute('aria-expanded', String(!c));
+  try { localStorage.setItem('motionGraphs.presetCollapsed', c ? '1' : '0'); } catch(e){}
+}
+presetToggle.onclick = () => setPresetCollapsed(!presetFrame.classList.contains('collapsed'));
+(() => { let c = false; try { c = localStorage.getItem('motionGraphs.presetCollapsed') === '1'; } catch(e){} setPresetCollapsed(c); })();
+
+function renderPresets(){
+  const box = $('presetGroups'); box.innerHTML = '';
+  PRESETS.forEach(cat=>{
+    const g = document.createElement('div'); g.className = 'pgroup';
+    g.innerHTML = `<h4>${cat.cat}</h4>`;
+    cat.items.forEach(p=>{
+      const b = document.createElement('button'); b.textContent = p.name + (p.mode==='ball' ? '（垂直）' : '');
+      b.onclick = () => loadPreset(p); p._btn = b; g.appendChild(b);
+    });
+    box.appendChild(g);
+  });
+}
+function updatePresetUI(){
+  PRESETS.forEach(c=>c.items.forEach(p=>p._btn.classList.toggle('active', p===activePreset)));
+  $('presetCur').textContent = activePreset ? `目前：${activePreset.name}` : '目前：自訂情況';
+  $('presetDesc').innerHTML = activePreset
+    ? `<b style="color:var(--yellow)">${activePreset.name}</b>　${activePreset.desc}`
+    : `<b style="color:var(--yellow)">自訂情況</b>　調整下方數值，觀察 s–t、v–t、a–t 三幅線圖怎樣一起改變。可以暫停在某一刻再拖動數值，比較不同情況。`;
+}
+function loadPreset(p){
+  cfg = { mode:p.mode||'car', s0:p.s0, u:p.u,
+          stages:p.stages.map(s=>({ a:s.a, dt:s.dt, setV:!!s.setV, v:s.v ?? 0 })) };
+  activePreset = p; t = 0; playing = true;
+  rebuild(true); renderEditor(); updatePresetUI();
+}
+function changed(){ if (activePreset){ activePreset = null; updatePresetUI(); } dirty = true; }
+
+function paramRow(label, unit, val, min, max, step, onChange){
+  const row = document.createElement('div'); row.className = 'prow';
+  row.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><input type="number" step="any"><span class="unit">${unit}</span>`;
+  const [r, n] = row.querySelectorAll('input'); r.value = val; n.value = val;
+  r.oninput = () => { n.value = r.value; onChange(+r.value); };
+  n.oninput = () => { if (n.value !== '' && !isNaN(+n.value)){ r.value = n.value; onChange(+n.value); } };
+  return row;
+}
+function renderEditor(){
+  const ed = $('editor'); ed.innerHTML = '';
+  const mr = document.createElement('div'); mr.className = 'modeRow';
+  mr.innerHTML = `<span>動畫物體：</span>`;
+  [['car','汽車（水平，正方向向右）'],['ball','小球（垂直，正方向向上）']].forEach(([m,txt])=>{
+    const b = document.createElement('button'); b.textContent = txt; if (cfg.mode===m) b.classList.add('active');
+    b.onclick = () => { cfg.mode = m; changed(); renderEditor(); }; mr.appendChild(b);
+  });
+  ed.appendChild(mr);
+
+  const g = document.createElement('div'); g.className = 'egrid';
+  g.appendChild(paramRow('初始位置 s₀', 'm', cfg.s0, -30, 30, 0.5, v=>{ cfg.s0 = v; changed(); }));
+  g.appendChild(paramRow('初速度 u', 'm s⁻¹', cfg.u, -15, 15, 0.5, v=>{ cfg.u = v; changed(); }));
+  ed.appendChild(g);
+
+  const sw = document.createElement('div'); sw.className = 'stages';
+  cfg.stages.forEach((st,i)=>{
+    const c = document.createElement('div'); c.className = 'stage';
+    const sh = document.createElement('div'); sh.className = 'sh';
+    sh.innerHTML = `<b>階段 ${i+1}</b><span id="stR${i}"></span>`;
+    if (cfg.stages.length > 1){
+      const del = document.createElement('button'); del.textContent = '✕ 刪除'; del.style.padding = '2px 8px';
+      del.onclick = () => { cfg.stages.splice(i,1); changed(); renderEditor(); }; sh.appendChild(del);
+    }
+    c.appendChild(sh);
+    c.appendChild(paramRow('加速度 a', 'm s⁻²', st.a, -10, 10, 0.1, v=>{ st.a = v; changed(); }));
+    c.appendChild(paramRow('經歷時間 Δt', 's', st.dt, 0.5, 20, 0.1, v=>{ st.dt = Math.max(0.1, v); changed(); }));
+    if (i > 0){
+      const ck = document.createElement('div'); ck.className = 'chk';
+      ck.innerHTML = `<label><input type="checkbox" ${st.setV?'checked':''}> 此階段開始時，速度突然變為：</label>`;
+      const vr = paramRow('新速度', 'm s⁻¹', st.v, -15, 15, 0.5, v=>{ st.v = v; changed(); });
+      if (!st.setV) vr.classList.add('disabled');
+      ck.querySelector('input').onchange = e => { st.setV = e.target.checked; vr.classList.toggle('disabled', !st.setV); changed(); };
+      c.appendChild(ck); c.appendChild(vr);
+    } else {
+      const note = document.createElement('div'); note.className = 'chk'; note.style.color = 'var(--muted)';
+      note.textContent = '階段 1 從初速度 u 開始；之後各階段的速度預設會接續上一階段。';
+      c.appendChild(note);
+    }
+    sw.appendChild(c);
+  });
+  ed.appendChild(sw);
+
+  const f = document.createElement('div'); f.className = 'edfoot';
+  if (cfg.stages.length < 4){
+    const add = document.createElement('button'); add.textContent = '＋ 加入階段';
+    add.onclick = () => { cfg.stages.push({ a:0, dt:3, setV:false, v:0 }); changed(); renderEditor(); };
+    f.appendChild(add);
+  }
+  const sp = document.createElement('span'); sp.id = 'totalT'; f.appendChild(sp);
+  ed.appendChild(f);
+  updateStageRanges();
+}
+function updateStageRanges(){
+  motion.segs.forEach((g,i)=>{ const el = $('stR'+i); if (el) el.textContent = `t = ${fmtNum(+g.t0.toFixed(3))} – ${fmtNum(+g.t1.toFixed(3))} s`; });
+  const tt = $('totalT'); if (tt) tt.textContent = `總時間 = ${motion.T.toFixed(2)} s（最多 4 個階段）`;
+}
+
+$('playBtn').onclick = () => { if (!playing && t >= motion.T - 1e-9) t = 0; playing = !playing; };
+$('resetBtn').onclick = () => { t = 0; playing = false; };
+$('timeSlider').oninput = e => { t = (+e.target.value)/1000*motion.T; playing = false; };
+$('speedSel').onchange = e => speed = +e.target.value;
+[['optTangent','tangent'],['optArea','area'],['optFull','full'],['optStrobe','strobe'],['optArrows','arrows']]
+  .forEach(([id,k]) => $(id).onchange = e => opt[k] = e.target.checked);
+
+$('viewReset').onclick = () => view.resetView();
+let locked = false;
+$('lockBtn').onclick = () => {
+  locked = !locked;
+  view.setInteractive(!locked);
+  $('lockBtn').textContent = locked ? '🔒 已鎖定' : '🔓 可拖動';
+  $('lockBtn').classList.toggle('active', locked);
+};
+
+window.addEventListener('keydown', e => {
+  const tag = document.activeElement?.tagName;
+  if (e.code === 'Space' && !['INPUT','SELECT','BUTTON','TEXTAREA'].includes(tag)){
+    e.preventDefault(); $('playBtn').click();
+  }
+});
+
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (dirty){ rebuild(false); dirty = false; }
+  if (playing){ t += dt*speed; if (t >= motion.T){ t = motion.T; playing = false; } }
+  const st = stAt(t), ar = areasAt(smp, t, st);
+  view.update(st, t, opt);
+  const data = { t, st, motion, smp, R, cfg, opt };
+  graphs.forEach(G => drawGraph(G, data));
+  updateUI(st, ar);
+  view.render();
+  requestAnimationFrame(loop);
+}
+
+renderPresets();
+loadPreset(PRESETS[1].items[0]);   // 預設：從靜止加快
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
