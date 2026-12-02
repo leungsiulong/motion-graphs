@@ -111,16 +111,54 @@ select{background:#15292e;color:var(--text);border:1px solid #2c4c54;border-radi
 .toggles{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13.5px;color:#cfe5e7}
 .toggles label{cursor:pointer;user-select:none;-webkit-user-select:none}
 .toggles input[type=checkbox]{accent-color:var(--cyan);vertical-align:middle}
-.strobeCtl{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:4px 10px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+.strobeCtl,.grpCtl{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:4px 10px;border:1px solid var(--line);border-radius:5px;background:var(--panel2)}
+.grpCtl{gap:6px 12px}
+.grpCtl .gl{color:var(--muted);font-size:12.5px}
 .strobeCtl input[type=number]{width:76px;background:#0a1416;color:var(--text);border:1px solid #2c4c54;border-radius:3px;padding:5px 6px;font-family:Consolas,monospace}
 #strobeInfo{font-size:12px}
+.tblToggle{padding:4px 10px;border:1px solid #5a5226;border-radius:5px;background:#1b1a0e}
+
+/* ---------- 時間－位移表 ---------- */
+.tablePanel{padding:10px 16px 14px;border-bottom:1px solid var(--line);background:#0c1a1e}
+.tblHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:8px;font-size:13.5px;color:#cfe5e7}
+.tblHead h3{margin:0 6px 0 0}
+.tblHead label{cursor:pointer;user-select:none;-webkit-user-select:none}
+.tablePanel input[type=checkbox]{accent-color:var(--cyan);vertical-align:middle}
+.tblNav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px}
+.tblScroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:5px;background:var(--panel2);position:relative}
+table.stt{border-collapse:collapse;font-family:Consolas,monospace;font-size:14px}
+.stt th,.stt td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}
+.stt td{min-width:62px;cursor:pointer;transition:background .12s}
+.stt th.rowh{position:sticky;left:0;z-index:1;background:#10252a;text-align:left;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:13px;color:var(--cyan);font-weight:700}
+.stt th.rowh small{font-weight:400;font-size:11px}
+.stt tr.tRow td{color:#cfe5e7}
+.stt tr.sRow td{color:var(--s);font-weight:700}
+.stt tr.dRow td{color:var(--v);font-size:13px}
+.stt td.pending{color:#3a5a60!important;font-weight:400}
+.stt td.cur{background:rgba(255,225,77,.08)}
+.stt tr.tRow td.cur{color:var(--yellow);font-weight:700}
+.stt td.hl{background:rgba(79,227,230,.18)}
+.stt input{width:70px;background:#0a1416;color:var(--s);border:1px solid #2c4c54;border-radius:3px;padding:4px 5px;
+  font-family:Consolas,monospace;font-size:14px;text-align:center}
+.stt td.ok input{border-color:#3ddc97;box-shadow:0 0 0 1px #3ddc97}
+.stt td.bad input{border-color:#ff6b6b;box-shadow:0 0 0 1px #ff6b6b}
+.stt .ans{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400}
+.stt .ans:empty{display:none}
+.tblPractice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13.5px}
+#tblScore b{color:#3ddc97}
+.tblTip{font-size:12.5px;margin-top:8px;line-height:1.6}
 
 /* ---------- 線圖 ---------- */
 .graphs{display:grid;grid-template-columns:repeat(3,1fr)}
+.graphs.cols-1{grid-template-columns:1fr}
+.graphs.cols-2{grid-template-columns:repeat(2,1fr)}
+.graphs.cols-3{grid-template-columns:repeat(3,1fr)}
 .gcard{padding:10px 12px 12px;min-width:0}
-.gcard+.gcard{border-left:1px solid var(--line)}
+.gcard:not([hidden]) ~ .gcard:not([hidden]){border-left:1px solid var(--line)}
 .gcard canvas{width:100%;height:250px;display:block}
 .ghint{font-size:12.5px;color:var(--muted);margin-top:2px;text-align:center}
+.graphsEmpty{padding:18px 16px;text-align:center;color:var(--muted);font-size:14px}
 
 /* ---------- 關係 ---------- */
 .relations{border-top:1px solid var(--line);padding:12px 16px 16px}
@@ -192,8 +230,8 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
   .cell{padding:10px 10px 12px}
   #scene{height:290px}
   .sceneHint{font-size:10.5px}
-  .graphs{grid-template-columns:1fr}
-  .gcard+.gcard{border-left:none;border-top:1px solid var(--line)}
+  .graphs,.graphs.cols-1,.graphs.cols-2,.graphs.cols-3{grid-template-columns:1fr}
+  .gcard:not([hidden]) ~ .gcard:not([hidden]){border-left:none;border-top:1px solid var(--line)}
   .gcard canvas{height:220px}
   .controls{flex-direction:column;align-items:stretch;padding:10px}
   .keys{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;order:2;scrollbar-width:thin}
@@ -201,7 +239,9 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
   #timeSlider{flex:1 1 100%;order:-1}
   #timeLabel{margin-right:auto;text-align:left}
   .toggles{padding:8px 10px;gap:6px 14px}
-  .strobeCtl{width:100%}
+  .strobeCtl,.grpCtl{width:100%}
+  .tablePanel{padding:10px}
+  .tblHead{gap:4px 14px}
   .relations{padding:10px}
   .relbox{padding:6px 10px;font-size:14px}
   .relarrow{min-width:64px;font-size:12px}
@@ -227,8 +267,9 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
   .sceneTools button{min-height:36px;padding:6px 10px}
   select,input[type=number],.prow input[type=number],.strobeCtl input[type=number]{font-size:16px;min-height:38px}
   input[type=range]{height:32px}
-  .toggles label{padding:6px 0}
-  .toggles input[type=checkbox],.chk input{width:20px;height:20px}
+  .toggles label,.tblHead label{padding:6px 0}
+  .toggles input[type=checkbox],.chk input,.tablePanel input[type=checkbox]{width:20px;height:20px}
+  .stt td{padding:8px 10px}
 }
 @media (hover:none) and (pointer:coarse){
   .hint-mouse{display:none}
@@ -326,6 +367,13 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
     </div>
 
     <div class="toggles">
+      <div class="grpCtl">
+        <span class="gl">顯示線圖：</span>
+        <label><input type="checkbox" id="optGS" checked> <span class="cs">s–t</span></label>
+        <label><input type="checkbox" id="optGV" checked> <span class="cv">v–t</span></label>
+        <label><input type="checkbox" id="optGA" checked> <span class="ca">a–t</span></label>
+      </div>
+      <label class="tblToggle"><input type="checkbox" id="optTable"> 📋 時間－位移表</label>
       <label><input type="checkbox" id="optTangent" checked> 顯示切線（斜率）</label>
       <label><input type="checkbox" id="optArea" checked> 顯示 v–t 線圖下方面積</label>
       <label><input type="checkbox" id="optFull"> 預覽完整線圖</label>
@@ -348,11 +396,48 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
       </div>
     </div>
 
-    <div class="graphs">
-      <div class="gcard"><h3 style="color:var(--s)">位移－時間圖 <span>s–t graph</span></h3><canvas id="cvS"></canvas><div class="ghint">斜率 = 速度 v</div></div>
-      <div class="gcard"><h3 style="color:var(--v)">速度－時間圖 <span>v–t graph</span></h3><canvas id="cvV"></canvas><div class="ghint">斜率 = 加速度 a　·　面積 = 位移</div></div>
-      <div class="gcard"><h3 style="color:var(--a)">加速度－時間圖 <span>a–t graph</span></h3><canvas id="cvA"></canvas><div class="ghint">數值 = v–t 線圖的斜率</div></div>
+    <!-- 時間－位移表 -->
+    <div class="tablePanel" id="tablePanel" hidden>
+      <div class="tblHead">
+        <h3 style="color:var(--s)">時間－位移表 <span>Time–displacement table</span></h3>
+        <label>記錄間隔
+          <select id="tblDt">
+            <option value="0.5">0.5 s</option>
+            <option value="1" selected>1 s</option>
+            <option value="2">2 s</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="tblProg" checked> 隨動畫逐格記錄</label>
+        <label><input type="checkbox" id="tblPlot" checked> 在 s–t 圖上描點</label>
+        <label><input type="checkbox" id="tblDotsOnly"> s–t 圖只顯示數據點（隱藏曲線）</label>
+        <label><input type="checkbox" id="tblDs"> 顯示每段位移變化 Δs</label>
+        <label><input type="checkbox" id="tblPractice"> ✏️ 練習模式（自己填 s）</label>
+      </div>
+      <div class="tblNav">
+        <button id="tblPrev" title="跳到上一個記錄時刻">◀ 上一點</button>
+        <button id="tblNext" title="跳到下一個記錄時刻">下一點 ▶</button>
+        <span class="muted" id="tblNote"></span>
+      </div>
+      <div class="tblScroll" id="tblScroll"><table class="stt" id="stTable"></table></div>
+      <div class="tblPractice" id="tblPracticeBar" hidden>
+        <button id="tblCheck">✔ 核對答案</button>
+        <button id="tblReveal">👁 顯示答案</button>
+        <button id="tblClear">✕ 清除</button>
+        <span id="tblScore" class="muted"></span>
+      </div>
+      <div class="tblTip muted">
+        💡 <b style="color:#cfe5e7">點樣由數據畫 s–t 線圖：</b>撳表格中任何一欄 → 動畫跳到該時刻；把滑鼠移到某一欄 → s–t 圖會用黃色虛線顯示該點的坐標 (t, s)，
+        由 t 軸向上、再向 s 軸，示範如何描點。剔選「只顯示數據點」，再取消剔選，就可以見到平滑曲線正好穿過所有數據點。
+        練習模式：用頻閃點及路軌刻度讀數，或用 s = s₀ + ut + ½at² 計算，再撳「核對答案」（容許誤差 ±0.1 m）；你填的點會以空心圓畫在 s–t 圖上。
+      </div>
     </div>
+
+    <div class="graphs cols-3" id="graphsBox">
+      <div class="gcard" id="cardS"><h3 style="color:var(--s)">位移－時間圖 <span>s–t graph</span></h3><canvas id="cvS"></canvas><div class="ghint">斜率 = 速度 v</div></div>
+      <div class="gcard" id="cardV"><h3 style="color:var(--v)">速度－時間圖 <span>v–t graph</span></h3><canvas id="cvV"></canvas><div class="ghint">斜率 = 加速度 a　·　面積 = 位移</div></div>
+      <div class="gcard" id="cardA"><h3 style="color:var(--a)">加速度－時間圖 <span>a–t graph</span></h3><canvas id="cvA"></canvas><div class="ghint">數值 = v–t 線圖的斜率</div></div>
+    </div>
+    <div class="graphsEmpty" id="graphsEmpty" hidden>已隱藏所有線圖 — 在上方「顯示線圖」剔選 s–t、v–t 或 a–t 即可重新顯示。</div>
 
     <div class="relations">
       <div class="relchain">
@@ -401,6 +486,7 @@ function niceRange(min, max){
   return { lo: Math.floor(min/step+1e-9)*step, hi: Math.ceil(max/step-1e-9)*step, step };
 }
 const fmtNum = x => String(+x.toFixed(6));
+const fv = x => fmtNum(+x.toFixed(2));            // 表格用：最多 2 位小數
 function fs(x, d=2){ if (Math.abs(x) < 0.5*Math.pow(10,-d)) x = 0; const s = x.toFixed(d); return x>0 ? '+'+s : s; }
 function fu(x, d=2){ if (Math.abs(x) < 0.5*Math.pow(10,-d)) x = 0; return Math.abs(x).toFixed(d); }
 
@@ -474,12 +560,66 @@ function setupCanvas(G){
 
 function initGraphs(){
   const graphs = [
-    { key:'s', cv:document.getElementById('cvS'), color:COL.s, ylab:'s / m',      tangentKey:'v' },
-    { key:'v', cv:document.getElementById('cvV'), color:COL.v, ylab:'v / m s⁻¹',  tangentKey:'a', area:true, aUnit:'m' },
-    { key:'a', cv:document.getElementById('cvA'), color:COL.a, ylab:'a / m s⁻²' },
+    { key:'s', cv:document.getElementById('cvS'), card:document.getElementById('cardS'), color:COL.s, ylab:'s / m',      tangentKey:'v' },
+    { key:'v', cv:document.getElementById('cvV'), card:document.getElementById('cardV'), color:COL.v, ylab:'v / m s⁻¹',  tangentKey:'a', area:true, aUnit:'m' },
+    { key:'a', cv:document.getElementById('cvA'), card:document.getElementById('cardA'), color:COL.a, ylab:'a / m s⁻²' },
   ];
   graphs.forEach(G => { setupCanvas(G); new ResizeObserver(() => setupCanvas(G)).observe(G.cv); });
   return graphs;
+}
+
+/* 在 s–t 圖上畫出表格的數據點（以及描點輔助線） */
+function drawTablePoints(ctx, X, Y, P, pw, ph){
+  const rows = tbl.rows; if (!rows.length) return;
+  const rev = tblRev(), hi = tbl.hover >= 0 ? tbl.hover : tbl.sel;
+  const hasHi = hi >= 0 && hi < rows.length;
+  let gs = null;
+  if (hasHi){
+    if (tbl.practice) gs = tbl.reveal ? rows[hi].s : tbl.ans[hi];
+    else if (hi < rev) gs = rows[hi].s;
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(P.l-7, P.t-7, pw+14, ph+14); ctx.clip();
+  // 描點輔助線：由 t 軸向上，再橫向至 s 軸
+  if (hasHi){
+    const x = X(rows[hi].t);
+    ctx.setLineDash([5,3]); ctx.strokeStyle = 'rgba(255,225,77,.9)'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    if (gs != null){ const y = Y(gs); ctx.moveTo(x, P.t+ph); ctx.lineTo(x, y); ctx.lineTo(P.l, y); }
+    else { ctx.moveTo(x, P.t+ph); ctx.lineTo(x, P.t); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  const dot = (x, y, r, fill, stroke, lw=2) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+    if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  };
+  rows.forEach((r,i) => {
+    const x = X(r.t), big = i === hi;
+    if (!tbl.practice){
+      if (i < rev) dot(x, Y(r.s), big ? 6 : 4.5, '#ffffff', COL.s, 2);
+    } else {
+      if (tbl.reveal) dot(x, Y(r.s), 3, COL.s, null);
+      const a = tbl.ans[i];
+      if (a != null){
+        const c = tbl.res[i] === true ? '#3ddc97' : tbl.res[i] === false ? '#ff6b6b' : '#ffffff';
+        dot(x, Y(a), big ? 6.5 : 5, null, c, 2.2);
+      }
+    }
+  });
+  ctx.restore();
+  // 坐標標籤
+  if (hasHi && gs != null){
+    const r = rows[hi], x = X(r.t), y = Y(gs), txt = `(${fmtNum(r.t)} s, ${fv(gs)} m)`;
+    ctx.font = 'bold 12px Consolas, monospace';
+    const tw = ctx.measureText(txt).width + 10;
+    let lx = x + 10, ly = y + 10;
+    if (lx + tw > P.l + pw) lx = x - 10 - tw;
+    if (ly + 20 > P.t + ph) ly = y - 30;
+    if (ly < P.t) ly = P.t;
+    ctx.fillStyle = 'rgba(7,16,19,.9)'; ctx.fillRect(lx, ly, tw, 20);
+    ctx.strokeStyle = 'rgba(255,225,77,.7)'; ctx.lineWidth = 1; ctx.strokeRect(lx+.5, ly+.5, tw-1, 19);
+    ctx.fillStyle = '#ffe14d'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, lx+5, ly+10);
+  }
 }
 
 function drawGraph(G, D){
@@ -542,6 +682,9 @@ function drawGraph(G, D){
     ctx.restore();
   };
 
+  const showTablePts = key === 's' && tbl.show && tbl.plot;
+  const hideCurve = showTablePts && tbl.dotsOnly;
+
   if (G.area && opt.area && t > 0){
     const path = buildPath(t, true), y0 = Y(0);
     ctx.save(); ctx.beginPath(); ctx.rect(P.l, P.t, pw, Math.max(0,y0-P.t)); ctx.clip();
@@ -549,13 +692,16 @@ function drawGraph(G, D){
     ctx.save(); ctx.beginPath(); ctx.rect(P.l, y0, pw, Math.max(0,P.t+ph-y0)); ctx.clip();
     ctx.fillStyle = hexA(COL.neg, 0.25); ctx.fill(path); ctx.restore();
   }
-  if (opt.full){
+  if (opt.full && !hideCurve){
     ctx.save(); ctx.globalAlpha = 0.25; ctx.strokeStyle = G.color; ctx.lineWidth = 2;
     ctx.stroke(buildPath(T, false)); ctx.restore(); drawJumps(T, 0.3);
   }
-  ctx.save(); ctx.strokeStyle = G.color; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
-  ctx.shadowColor = G.color; ctx.shadowBlur = 6; ctx.stroke(buildPath(t, false)); ctx.restore();
-  drawJumps(t, 1);
+  if (!hideCurve){
+    ctx.save(); ctx.strokeStyle = G.color; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+    ctx.shadowColor = G.color; ctx.shadowBlur = 6; ctx.stroke(buildPath(t, false)); ctx.restore();
+    drawJumps(t, 1);
+  }
+  if (showTablePts) drawTablePoints(ctx, X, Y, P, pw, ph);
 
   const val = st[key], px = X(t), py = Y(val);
   ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle = 'rgba(255,255,255,.28)';
@@ -881,9 +1027,14 @@ const PRESETS = [
 ];
 
 let cfg, motion, smp, R, t = 0, playing = false, speed = 1, dirty = false, activePreset = null;
-const opt = { tangent:true, area:true, full:false, strobe:true, arrows:true };
+const opt = { tangent:true, area:true, full:false, strobe:true, arrows:true, gs:true, gv:true, ga:true };
 const strobe = { mode:'auto', value:0.5 };
 const MAX_MARKERS = 300;
+
+/* 時間－位移表的狀態 */
+const tbl = { show:false, dt:1, prog:true, plot:true, dotsOnly:false, ds:false, practice:false, reveal:false,
+              rows:[], cells:[], ans:[], res:[], hover:-1, sel:-1, ver:0, lastKey:'', lastCur:-1 };
+const TOL = 0.1;   // 練習模式容許誤差（m）
 
 const view = new MotionScene($('scene'));
 const graphs = initGraphs();
@@ -893,7 +1044,7 @@ function rebuild(resetView = false){
   motion = buildMotion(cfg); smp = sampleMotion(motion); R = computeRanges(cfg, smp);
   t = Math.min(t, motion.T);
   view.build({ mode:cfg.mode, R, resetView });
-  applyStrobe(); buildKeys(); updateStageRanges();
+  applyStrobe(); buildKeys(); updateStageRanges(); buildTableData();
 }
 
 function applyStrobe(){
@@ -920,6 +1071,190 @@ $('strobeCustom').oninput = e => {
   if (v > 0){ strobe.value = v; applyStrobe(); }
 };
 
+/* ================= 線圖顯示／隱藏 ================= */
+function applyGraphVis(){
+  let n = 0;
+  graphs.forEach(G => { const on = opt['g'+G.key]; G.card.hidden = !on; if (on) n++; });
+  const box = $('graphsBox');
+  box.classList.remove('cols-1','cols-2','cols-3');
+  box.classList.add('cols-' + Math.max(1, n));
+  box.hidden = n === 0;
+  $('graphsEmpty').hidden = n > 0;
+  graphs.forEach(G => { if (!G.card.hidden) setupCanvas(G); });
+}
+[['optGS','gs'],['optGV','gv'],['optGA','ga']].forEach(([id,k]) => $(id).onchange = e => { opt[k] = e.target.checked; applyGraphVis(); });
+
+/* ================= 時間－位移表 ================= */
+function tblCur(){ return tbl.rows.length ? Math.min(tbl.rows.length-1, Math.max(0, Math.floor(t/tbl.dt + 1e-6))) : -1; }
+function tblRev(){ return tbl.prog ? tblCur()+1 : tbl.rows.length; }
+
+function buildTableData(){
+  if (!motion) return;
+  const T = motion.T, n = Math.min(401, Math.floor(T/tbl.dt + 1e-6) + 1);
+  tbl.rows = [];
+  for (let i=0; i<n; i++){ const tt = +(i*tbl.dt).toFixed(6); tbl.rows.push({ t:tt, s:stAt(tt).s }); }
+  tbl.ans = new Array(n).fill(null); tbl.res = new Array(n).fill(null);
+  tbl.hover = -1; tbl.sel = -1; tbl.reveal = false; tbl.lastCur = -1;
+  $('tblReveal').textContent = '👁 顯示答案';
+  $('tblScore').textContent = '';
+  const lastT = tbl.rows[n-1].t;
+  const note = Math.abs(lastT - T) > 1e-6 ? `；結束時刻 t = ${T.toFixed(2)} s 不在記錄時刻上，所以沒有列出` : '';
+  $('tblNote').textContent = `每 ${fmtNum(tbl.dt)} s 記錄一次，共 ${n} 個數據點${note}`;
+  buildTableDOM();
+}
+
+function buildTableDOM(){
+  const tb = $('stTable'); tb.innerHTML = '';
+  const mkRow = (cls, head) => {
+    const tr = document.createElement('tr'); tr.className = cls;
+    const th = document.createElement('th'); th.className = 'rowh'; th.innerHTML = head;
+    tr.appendChild(th); tb.appendChild(tr); return tr;
+  };
+  const trT = mkRow('tRow', '時間 t / s');
+  const trS = mkRow('sRow', '<span class="cs">位移 s / m</span>');
+  const trD = mkRow('dRow', '<span class="cv">Δs / m</span> <small class="muted">（與上一點之差）</small>');
+  trD.hidden = !tbl.ds;
+  tbl.cells = tbl.rows.map((r,i) => {
+    const tc = document.createElement('td'), sc = document.createElement('td'), dc = document.createElement('td');
+    [tc, sc, dc].forEach(c => c.dataset.i = i);
+    tc.textContent = fmtNum(r.t);
+    let inp = null, ansEl = null;
+    if (tbl.practice){
+      inp = document.createElement('input');
+      inp.type = 'number'; inp.step = 'any'; inp.placeholder = '?';
+      inp.setAttribute('aria-label', `t = ${fmtNum(r.t)} s 時的位移`);
+      if (tbl.ans[i] != null) inp.value = tbl.ans[i];
+      inp.oninput = () => {
+        tbl.ans[i] = (inp.value === '' || isNaN(+inp.value)) ? null : +inp.value;
+        tbl.res[i] = null; tbl.ver++;
+      };
+      inp.onkeydown = e => {
+        if (e.key === 'Enter'){
+          e.preventDefault();
+          const nx = tbl.cells[i+1];
+          if (nx && nx.inp) nx.inp.focus(); else inp.blur();
+        }
+      };
+      inp.onfocus = () => { tbl.sel = i; tbl.ver++; };
+      ansEl = document.createElement('div'); ansEl.className = 'ans';
+      sc.append(inp, ansEl);
+    }
+    trT.appendChild(tc); trS.appendChild(sc); trD.appendChild(dc);
+    return { tc, sc, dc, inp, ansEl };
+  });
+  $('tblPracticeBar').hidden = !tbl.practice;
+  tbl.lastKey = ''; tbl.lastCur = -1;
+}
+
+function refreshTable(){
+  const n = tbl.rows.length; if (!n) return;
+  const cur = tblCur(), rev = tblRev();
+  const key = `${cur}|${rev}|${tbl.hover}|${tbl.sel}|${tbl.ver}|${tbl.practice}|${tbl.reveal}`;
+  if (key === tbl.lastKey) return;
+  tbl.lastKey = key;
+  const hi = tbl.hover >= 0 ? tbl.hover : tbl.sel;
+  tbl.cells.forEach((c,i) => {
+    const r = tbl.rows[i], shown = i < rev;
+    [c.tc, c.sc, c.dc].forEach(el => { el.classList.toggle('cur', i === cur); el.classList.toggle('hl', i === hi); });
+    if (!tbl.practice){
+      c.sc.textContent = shown ? fv(r.s) : '…';
+      c.sc.classList.toggle('pending', !shown);
+    } else {
+      c.ansEl.textContent = tbl.reveal ? `答案 ${fv(r.s)}` : '';
+      c.sc.classList.toggle('ok',  tbl.res[i] === true);
+      c.sc.classList.toggle('bad', tbl.res[i] === false);
+    }
+    let d = '—', pend = false;
+    if (i > 0){
+      if (tbl.practice && !tbl.reveal){
+        const a0 = tbl.ans[i-1], a1 = tbl.ans[i];
+        d = (a0 != null && a1 != null) ? fv(a1 - a0) : '?';
+      } else if (!tbl.practice && !shown){ d = '…'; pend = true; }
+      else d = fv(r.s - tbl.rows[i-1].s);
+    }
+    c.dc.textContent = d; c.dc.classList.toggle('pending', pend);
+  });
+  // 播放時自動橫向捲動，令目前一欄保持可見
+  if (cur !== tbl.lastCur){
+    tbl.lastCur = cur;
+    const box = $('tblScroll'), el = tbl.cells[cur].tc, th = box.querySelector('th');
+    const hw = th ? th.offsetWidth : 0, L = el.offsetLeft, Rr = L + el.offsetWidth;
+    if (L - hw < box.scrollLeft) box.scrollLeft = Math.max(0, L - hw);
+    else if (Rr > box.scrollLeft + box.clientWidth) box.scrollLeft = Rr - box.clientWidth;
+  }
+}
+
+function gotoRow(i){
+  if (i < 0 || i >= tbl.rows.length) return;
+  t = Math.min(tbl.rows[i].t, motion.T); playing = false;
+  tbl.sel = i; tbl.hover = -1; tbl.ver++;
+}
+
+const stTable = $('stTable');
+stTable.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const td = e.target.closest('td');
+  tbl.hover = td ? +td.dataset.i : -1;
+});
+stTable.addEventListener('pointerleave', () => { tbl.hover = -1; });
+stTable.addEventListener('click', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const td = e.target.closest('td'); if (!td) return;
+  gotoRow(+td.dataset.i);
+});
+
+$('optTable').onchange = e => {
+  tbl.show = e.target.checked; $('tablePanel').hidden = !tbl.show;
+  tbl.lastKey = ''; tbl.lastCur = -1;
+};
+$('tblDt').onchange = e => { tbl.dt = +e.target.value; buildTableData(); };
+$('tblProg').onchange = e => { tbl.prog = e.target.checked; tbl.ver++; };
+$('tblPlot').onchange = e => { tbl.plot = e.target.checked; };
+$('tblDotsOnly').onchange = e => { tbl.dotsOnly = e.target.checked; if (tbl.dotsOnly && !tbl.plot){ tbl.plot = true; $('tblPlot').checked = true; } };
+$('tblDs').onchange = e => {
+  tbl.ds = e.target.checked;
+  const tr = stTable.querySelector('tr.dRow'); if (tr) tr.hidden = !tbl.ds;
+};
+$('tblPractice').onchange = e => {
+  tbl.practice = e.target.checked; tbl.reveal = false;
+  $('tblReveal').textContent = '👁 顯示答案'; $('tblScore').textContent = '';
+  buildTableDOM();
+};
+$('tblPrev').onclick = () => {
+  let k = 0;
+  for (let i = tbl.rows.length-1; i >= 0; i--) if (tbl.rows[i].t < t - 1e-6){ k = i; break; }
+  gotoRow(k);
+};
+$('tblNext').onclick = () => {
+  const k = tbl.rows.findIndex(r => r.t > t + 1e-6);
+  gotoRow(k < 0 ? tbl.rows.length-1 : k);
+};
+$('tblCheck').onclick = () => {
+  let ok = 0, filled = 0;
+  tbl.rows.forEach((r,i) => {
+    const a = tbl.ans[i];
+    if (a == null){ tbl.res[i] = null; return; }
+    filled++;
+    const good = Math.abs(a - r.s) <= TOL + 1e-9;
+    tbl.res[i] = good; if (good) ok++;
+  });
+  $('tblScore').innerHTML = filled
+    ? `答對 <b>${ok}</b> / ${filled}　（已填 ${filled} / ${tbl.rows.length} 格，容許誤差 ±${TOL} m）${ok===tbl.rows.length ? '　🎉 全部正確！' : ''}`
+    : '請先在表格的「位移 s」一行填寫數值。';
+  tbl.ver++;
+};
+$('tblReveal').onclick = () => {
+  tbl.reveal = !tbl.reveal;
+  $('tblReveal').textContent = tbl.reveal ? '🙈 隱藏答案' : '👁 顯示答案';
+  tbl.ver++;
+};
+$('tblClear').onclick = () => {
+  tbl.ans.fill(null); tbl.res.fill(null);
+  tbl.cells.forEach(c => { if (c.inp) c.inp.value = ''; });
+  $('tblScore').textContent = ''; tbl.ver++;
+};
+
+/* ================= 狀態描述與 UI ================= */
 function describe(st){
   const pw = cfg.mode==='ball' ? '向上' : '向右', nw = cfg.mode==='ball' ? '向下' : '向左';
   const vz = Math.abs(st.v) < 0.005, az = Math.abs(st.a) < 1e-9;
@@ -1116,7 +1451,8 @@ function loop(now){
   const st = stAt(t), ar = areasAt(smp, t, st);
   view.update(st, t, opt);
   const data = { t, st, motion, smp, R, cfg, opt };
-  graphs.forEach(G => drawGraph(G, data));
+  graphs.forEach(G => { if (!G.card.hidden) drawGraph(G, data); });
+  if (tbl.show) refreshTable();
   updateUI(st, ar);
   view.render();
   requestAnimationFrame(loop);
@@ -1124,6 +1460,7 @@ function loop(now){
 
 renderPresets();
 loadPreset(PRESETS[1].items[0]);   // 預設：從靜止加快
+applyGraphVis();
 requestAnimationFrame(loop);
 </script>
 </body>
