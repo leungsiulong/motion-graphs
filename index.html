@@ -249,6 +249,7 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
   #editor{padding:4px 10px 12px}
   .prow{grid-template-columns:1fr 84px 44px;gap:4px 8px}
   .prow label{grid-column:1/-1}
+  .popTip{padding:6px 10px 0}
 }
 @media (max-width:560px){
   .pgroups{grid-template-columns:1fr}
@@ -274,6 +275,48 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
 @media (hover:none) and (pointer:coarse){
   .hint-mouse{display:none}
   .hint-touch{display:inline}
+}
+
+/* ---------- 浮動視窗（按住線圖／表格即可抽出） ---------- */
+.gcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gcard h3{display:flex;align-items:center;gap:4px}
+.tblHead h3{-webkit-user-select:none;user-select:none}
+.tablePanel{-webkit-touch-callout:none}
+.gcard,.tablePanel{transition:transform .15s,box-shadow .15s}
+.lp-arm{transform:scale(.975);box-shadow:inset 0 0 0 2px rgba(255,225,77,.85),0 0 18px rgba(255,225,77,.35);
+  transition:transform .45s linear,box-shadow .45s linear}
+.popBtn{margin-left:auto;font-size:12px!important;font-weight:500;padding:2px 8px;line-height:1.2}
+.popTip{padding:6px 16px 0;font-size:12.5px;color:var(--muted)}
+body.fdrag{-webkit-user-select:none;user-select:none;cursor:grabbing}
+
+.fwin{position:fixed;z-index:1000;display:flex;flex-direction:column;min-width:220px;min-height:140px;
+  background:#0c1a1e;border:1px solid var(--cyan);border-radius:8px;overflow:hidden;
+  box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 16px rgba(79,227,230,.3);transition:opacity .15s}
+.fwin.dragging{border-color:var(--yellow);box-shadow:0 16px 40px rgba(0,0,0,.7),0 0 22px rgba(255,225,77,.45)}
+.fwin.ghost{opacity:.5}
+.fwin.ghost.dragging,.fwin.ghost:focus-within{opacity:.9}
+.fwin.min{height:auto!important;min-height:0}
+.fwin.min .fbody,.fwin.min .fresize{display:none}
+.fbar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:#12262b;
+  border-bottom:1px solid var(--line);cursor:move;touch-action:none;-webkit-user-select:none;user-select:none}
+.fbar .grip{color:var(--muted)}
+.fbar .ftitle{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar button{padding:2px 8px;font-size:12.5px;min-height:0}
+.fbody{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.fbody.graph{display:flex;flex-direction:column;overflow:hidden}
+.fwin .gcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:6px 8px 8px;border:none!important}
+.fwin .gcard h3{display:none}
+.fwin .gcard canvas{flex:1 1 0;height:0;min-height:0}
+.fwin .gcard .ghint{flex:0 0 auto}
+.fwin .tablePanel{border-bottom:none;background:transparent}
+.fresize{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;z-index:2;
+  background:linear-gradient(135deg,transparent 0 52%,rgba(79,227,230,.75) 52% 60%,transparent 60% 70%,rgba(79,227,230,.75) 70% 78%,transparent 78%)}
+@media (hover:hover){ .fwin.ghost:hover{opacity:.95} }
+@media (pointer:coarse){
+  .popBtn{min-height:32px;padding:2px 10px}
+  .fbar{padding:4px 6px 4px 12px}
+  .fbar button{min-height:36px;padding:4px 11px}
+  .fresize{width:32px;height:32px}
 }
 </style>
 <script type="importmap">
@@ -412,6 +455,7 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
         <label><input type="checkbox" id="tblDotsOnly"> s–t 圖只顯示數據點（隱藏曲線）</label>
         <label><input type="checkbox" id="tblDs"> 顯示每段位移變化 Δs</label>
         <label><input type="checkbox" id="tblPractice"> ✏️ 練習模式（自己填 s）</label>
+        <button class="popBtn" data-pop="tablePanel" title="抽出為浮動視窗（或按住表格半秒）">⧉ 抽出</button>
       </div>
       <div class="tblNav">
         <button id="tblPrev" title="跳到上一個記錄時刻">◀ 上一點</button>
@@ -432,10 +476,11 @@ footer{text-align:center;color:#5f7f85;font-size:12px;margin-top:8px}
       </div>
     </div>
 
+    <div class="popTip">💡 按住任何一幅線圖或「時間－位移表」約半秒，就可以把它抽出成浮動視窗，一邊看動畫一邊看線圖；拖曳標題列移動、拖曳右下角改變大小。</div>
     <div class="graphs cols-3" id="graphsBox">
-      <div class="gcard" id="cardS"><h3 style="color:var(--s)">位移－時間圖 <span>s–t graph</span></h3><canvas id="cvS"></canvas><div class="ghint">斜率 = 速度 v</div></div>
-      <div class="gcard" id="cardV"><h3 style="color:var(--v)">速度－時間圖 <span>v–t graph</span></h3><canvas id="cvV"></canvas><div class="ghint">斜率 = 加速度 a　·　面積 = 位移</div></div>
-      <div class="gcard" id="cardA"><h3 style="color:var(--a)">加速度－時間圖 <span>a–t graph</span></h3><canvas id="cvA"></canvas><div class="ghint">數值 = v–t 線圖的斜率</div></div>
+      <div class="gcard" id="cardS"><h3 style="color:var(--s)">位移－時間圖 <span>s–t graph</span><button class="popBtn" data-pop="cardS" title="抽出為浮動視窗（或按住線圖半秒）">⧉ 抽出</button></h3><canvas id="cvS"></canvas><div class="ghint">斜率 = 速度 v</div></div>
+      <div class="gcard" id="cardV"><h3 style="color:var(--v)">速度－時間圖 <span>v–t graph</span><button class="popBtn" data-pop="cardV" title="抽出為浮動視窗（或按住線圖半秒）">⧉ 抽出</button></h3><canvas id="cvV"></canvas><div class="ghint">斜率 = 加速度 a　·　面積 = 位移</div></div>
+      <div class="gcard" id="cardA"><h3 style="color:var(--a)">加速度－時間圖 <span>a–t graph</span><button class="popBtn" data-pop="cardA" title="抽出為浮動視窗（或按住線圖半秒）">⧉ 抽出</button></h3><canvas id="cvA"></canvas><div class="ghint">數值 = v–t 線圖的斜率</div></div>
     </div>
     <div class="graphsEmpty" id="graphsEmpty" hidden>已隱藏所有線圖 — 在上方「顯示線圖」剔選 s–t、v–t 或 a–t 即可重新顯示。</div>
 
@@ -624,7 +669,7 @@ function drawTablePoints(ctx, X, Y, P, pw, ph){
 
 function drawGraph(G, D){
   const { t, st, motion, smp, R, cfg, opt } = D;
-  const ctx = G.ctx, w = G.w, h = G.h; if (!ctx || w < 20) return;
+  const ctx = G.ctx, w = G.w, h = G.h; if (!ctx || w < 20 || h < 60) return;
   ctx.clearRect(0,0,w,h);
   const narrow = w < 340;
   const P = { l: narrow?46:54, r:14, t:22, b:36 }, pw = w-P.l-P.r, ph = h-P.t-P.b;
@@ -1073,16 +1118,28 @@ $('strobeCustom').oninput = e => {
 
 /* ================= 線圖顯示／隱藏 ================= */
 function applyGraphVis(){
-  let n = 0;
-  graphs.forEach(G => { const on = opt['g'+G.key]; G.card.hidden = !on; if (on) n++; });
+  let n = 0, nf = 0;
+  graphs.forEach(G => {
+    const on = opt['g'+G.key]; G.card.hidden = !on;
+    if (on){ if (isFloating(G.card.id)) nf++; else n++; }
+  });
   const box = $('graphsBox');
   box.classList.remove('cols-1','cols-2','cols-3');
   box.classList.add('cols-' + Math.max(1, n));
   box.hidden = n === 0;
-  $('graphsEmpty').hidden = n > 0;
+  const em = $('graphsEmpty');
+  em.hidden = n > 0;
+  em.textContent = nf
+    ? '線圖已抽出為浮動視窗 — 撳視窗上的「⤓ 放回」即可放回這裏。'
+    : '已隱藏所有線圖 — 在上方「顯示線圖」剔選 s–t、v–t 或 a–t 即可重新顯示。';
   graphs.forEach(G => { if (!G.card.hidden) setupCanvas(G); });
 }
-[['optGS','gs'],['optGV','gv'],['optGA','ga']].forEach(([id,k]) => $(id).onchange = e => { opt[k] = e.target.checked; applyGraphVis(); });
+const GKEY_CARD = { gs:'cardS', gv:'cardV', ga:'cardA' };
+[['optGS','gs'],['optGV','gv'],['optGA','ga']].forEach(([id,k]) => $(id).onchange = e => {
+  opt[k] = e.target.checked;
+  if (!opt[k]) dock(GKEY_CARD[k]);     // 取消剔選時，先放回再隱藏
+  applyGraphVis();
+});
 
 /* ================= 時間－位移表 ================= */
 function tblCur(){ return tbl.rows.length ? Math.min(tbl.rows.length-1, Math.max(0, Math.floor(t/tbl.dt + 1e-6))) : -1; }
@@ -1204,7 +1261,9 @@ stTable.addEventListener('click', e => {
 });
 
 $('optTable').onchange = e => {
-  tbl.show = e.target.checked; $('tablePanel').hidden = !tbl.show;
+  tbl.show = e.target.checked;
+  if (!tbl.show) dock('tablePanel');
+  $('tablePanel').hidden = !tbl.show;
   tbl.lastKey = ''; tbl.lastCur = -1;
 };
 $('tblDt').onchange = e => { tbl.dt = +e.target.value; buildTableData(); };
@@ -1253,6 +1312,188 @@ $('tblClear').onclick = () => {
   tbl.cells.forEach(c => { if (c.inp) c.inp.value = ''; });
   $('tblScore').textContent = ''; tbl.ver++;
 };
+
+/* ================= 浮動視窗：按住線圖／表格即可抽出 ================= */
+const FLOAT_DEF = {
+  cardS:      { title:'位移－時間圖  s–t',   color:COL.s, w:440, h:310, graph:true },
+  cardV:      { title:'速度－時間圖  v–t',   color:COL.v, w:440, h:310, graph:true },
+  cardA:      { title:'加速度－時間圖  a–t', color:COL.a, w:440, h:310, graph:true },
+  tablePanel: { title:'時間－位移表',         color:COL.s, w:760, h:360 },
+};
+const floats = {};                 // id → { win, marker, el, min }
+const LP_MS = 450, LP_MOVE = 10;   // 長按時間（ms）、容許手指移動（px）
+let zTop = 1000, dragActive = false, lpPending = false, lastLP = 0, cascade = 0;
+const isFloating = id => !!floats[id];
+const vpW = () => document.documentElement.clientWidth;
+const vpH = () => window.innerHeight;
+
+// 拖曳期間阻止頁面捲動；長按期間阻止系統選單
+document.addEventListener('touchmove', e => { if (dragActive) e.preventDefault(); }, { passive:false });
+document.addEventListener('contextmenu', e => { if (dragActive || lpPending) e.preventDefault(); });
+window.addEventListener('resize', () => Object.values(floats).forEach(f => clampWin(f.win)));
+
+function bringFront(win){ win.style.zIndex = ++zTop; }
+
+function clampWin(win){
+  const W = vpW(), H = vpH();
+  if (!win.classList.contains('min')){
+    if (win.offsetWidth  > W - 8) win.style.width  = Math.max(220, W - 8) + 'px';
+    if (win.offsetHeight > H - 8) win.style.height = Math.max(140, H - 8) + 'px';
+  }
+  const w = win.offsetWidth;
+  let x = parseFloat(win.style.left) || 0, y = parseFloat(win.style.top) || 0;
+  x = Math.min(Math.max(x, 100 - w), W - 100);   // 最少留 100px 在畫面內（可推到一邊）
+  y = Math.min(Math.max(y, 0), H - 44);          // 標題列一定留在畫面內
+  win.style.left = x + 'px'; win.style.top = y + 'px';
+}
+
+function startDrag(win, p, mode){
+  const id = p.pointerId, sx = p.clientX, sy = p.clientY;
+  const x0 = parseFloat(win.style.left) || 0, y0 = parseFloat(win.style.top) || 0;
+  const w0 = win.offsetWidth, h0 = win.offsetHeight;
+  dragActive = true; bringFront(win);
+  win.classList.add('dragging'); document.body.classList.add('fdrag');
+  const move = e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (mode === 'move'){ win.style.left = (x0 + dx) + 'px'; win.style.top = (y0 + dy) + 'px'; }
+    else {
+      win.style.width  = Math.max(220, Math.min(vpW() - x0 - 2, w0 + dx)) + 'px';
+      win.style.height = Math.max(140, Math.min(vpH() - y0 - 2, h0 + dy)) + 'px';
+    }
+  };
+  const end = e => {
+    if (e.pointerId !== id) return;
+    dragActive = false;
+    win.classList.remove('dragging'); document.body.classList.remove('fdrag');
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    clampWin(win);
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+}
+
+function afterFloatChange(id){
+  document.querySelectorAll(`[data-pop="${id}"]`).forEach(b => b.textContent = isFloating(id) ? '⤓ 放回' : '⧉ 抽出');
+  if (FLOAT_DEF[id].graph) applyGraphVis();
+  else { tbl.lastKey = ''; tbl.lastCur = -1; }
+}
+
+function detach(id, at){
+  if (floats[id]) return floats[id];
+  const el = $(id), def = FLOAT_DEF[id];
+  if (!el || el.hidden) return null;
+  const marker = document.createComment('dock:' + id);     // 記住原本位置
+  el.parentNode.insertBefore(marker, el);
+
+  const win = document.createElement('div');
+  win.className = 'fwin';
+  win.innerHTML =
+    `<div class="fbar"><span class="grip">⠿</span><span class="ftitle" style="color:${def.color}">${def.title}</span>` +
+    `<button data-act="ghost" title="半透明：可以透視下面的動畫">◐</button>` +
+    `<button data-act="min" title="最小化／還原">－</button>` +
+    `<button data-act="dock" title="放回原本位置">⤓ 放回</button></div>` +
+    `<div class="fbody${def.graph ? ' graph' : ''}"></div>` +
+    `<div class="fresize" title="拖曳調整大小"></div>`;
+  win.querySelector('.fbody').appendChild(el);
+  document.body.appendChild(win);
+
+  const W = vpW(), H = vpH();
+  const w = Math.min(def.w, W - 16), h = Math.max(140, Math.min(def.h, Math.round(H * 0.6)));
+  win.style.width = w + 'px'; win.style.height = h + 'px';
+  let x, y;
+  if (at){ x = at.x - w/2; y = at.y - 18; }                 // 手指剛好在標題列上
+  else { x = W - w - 12 - cascade*28; y = 64 + cascade*34; cascade = (cascade + 1) % 5; }
+  win.style.left = x + 'px'; win.style.top = y + 'px';
+  clampWin(win); bringFront(win);
+
+  const f = floats[id] = { win, marker, el, min:false };
+  const bar = win.querySelector('.fbar'), rz = win.querySelector('.fresize');
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    e.preventDefault();
+    try { bar.setPointerCapture(e.pointerId); } catch(_){}
+    startDrag(win, e, 'move');
+  });
+  bar.addEventListener('dblclick', e => { if (!e.target.closest('button')) toggleMin(id); });
+  rz.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try { rz.setPointerCapture(e.pointerId); } catch(_){}
+    startDrag(win, e, 'resize');
+  });
+  win.addEventListener('pointerdown', () => bringFront(win), true);
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const act = b.dataset.act;
+    if (act === 'dock') dock(id);
+    else if (act === 'min') toggleMin(id);
+    else b.classList.toggle('active', win.classList.toggle('ghost'));
+  });
+  afterFloatChange(id);
+  return f;
+}
+
+function dock(id){
+  const f = floats[id]; if (!f) return;
+  f.marker.parentNode.insertBefore(f.el, f.marker);
+  f.marker.remove(); f.win.remove();
+  delete floats[id];
+  afterFloatChange(id);
+}
+
+function toggleMin(id){
+  const f = floats[id]; if (!f) return;
+  f.min = !f.min; f.win.classList.toggle('min', f.min);
+  f.win.querySelector('[data-act="min"]').textContent = f.min ? '▢' : '－';
+  clampWin(f.win);
+}
+
+/* 長按偵測：按住 LP_MS 毫秒而且沒有移動 → 抽出，並且立即跟着手指拖動 */
+function setupLongPress(id){
+  const el = $(id); let timer = 0, p = null;
+  const clear = () => {
+    clearTimeout(timer); timer = 0; p = null; lpPending = false;
+    el.classList.remove('lp-arm');
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', clear);
+    window.removeEventListener('pointercancel', clear);
+  };
+  function onMove(e){
+    if (!p || e.pointerId !== p.id) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (Math.hypot(p.x - p.sx, p.y - p.sy) > LP_MOVE) clear();   // 移動了 = 想捲動，取消
+  }
+  el.addEventListener('pointerdown', e => {
+    if (p){ clear(); return; }                                   // 第二隻手指（例如縮放）→ 取消
+    if (isFloating(id) || e.button !== 0 || el.hidden) return;
+    if (e.target.closest('input,select,button,label,textarea,a')) return;
+    p = { id:e.pointerId, sx:e.clientX, sy:e.clientY, x:e.clientX, y:e.clientY };
+    lpPending = true; el.classList.add('lp-arm');
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', clear);
+    window.addEventListener('pointercancel', clear);
+    timer = setTimeout(() => {
+      const q = p; clear(); if (!q) return;
+      lastLP = Date.now();
+      if (navigator.vibrate) navigator.vibrate(15);
+      const f = detach(id, { x:q.x, y:q.y });
+      if (f) startDrag(f.win, { pointerId:q.id, clientX:q.x, clientY:q.y }, 'move');
+    }, LP_MS);
+  });
+  // 長按後放手，不要觸發表格的「跳到該時刻」
+  el.addEventListener('click', e => {
+    if (Date.now() - lastLP < 700){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+}
+Object.keys(FLOAT_DEF).forEach(setupLongPress);
+document.querySelectorAll('[data-pop]').forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const id = b.dataset.pop;
+  isFloating(id) ? dock(id) : detach(id);
+});
 
 /* ================= 狀態描述與 UI ================= */
 function describe(st){
@@ -1451,8 +1692,8 @@ function loop(now){
   const st = stAt(t), ar = areasAt(smp, t, st);
   view.update(st, t, opt);
   const data = { t, st, motion, smp, R, cfg, opt };
-  graphs.forEach(G => { if (!G.card.hidden) drawGraph(G, data); });
-  if (tbl.show) refreshTable();
+  graphs.forEach(G => { if (!G.card.hidden && !floats[G.card.id]?.min) drawGraph(G, data); });
+  if (tbl.show && !floats.tablePanel?.min) refreshTable();
   updateUI(st, ar);
   view.render();
   requestAnimationFrame(loop);
